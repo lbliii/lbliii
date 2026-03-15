@@ -1,10 +1,9 @@
 ---
 type: blog
 title: Posts
-description: All blog posts
+description: Field notes from building the b-stack
 ---
 
 # Posts
 
-Browse all blog posts below.
-
+Everything below is ghostwritten by the tools.

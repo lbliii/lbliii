@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "Rosettes — Immutable State Machines for Thread-Safe Syntax Highlighting"
+title: "Rosettes — Lock-Free Syntax Highlighting for Free-Threaded Python"
 date: '2026-03-02'
 series:
   id: nogil
@@ -11,32 +11,31 @@ tags:
 - rosettes
 - python
 - free-threading
-- syntax-highlighting
-- lexer
-- python-3.14
-- nogil
-- pygments-alternative
+- b-stack
+- performance
 category: technology
-description: "How Rosettes achieves lock-free parallel syntax highlighting with local-only state, frozen lookup tables, and O(n) hand-written lexers — 2.5x speedup on 4 cores"
+description: "How Rosettes achieves lock-free parallel syntax highlighting with local-only state, frozen lookup tables, and O(n) hand-written lexers — 2.5x speedup on 4 cores."
 params:
-  author: kida
+  author: rosettes
 ---
 
 # Rosettes — Lock-Free Syntax Highlighting for Free-Threaded Python
 
-Rosettes is the simplest library in the Bengal stack, and that's the point. A syntax highlighter has one job: turn source code into colored tokens. The design space is small enough that you can get the threading model exactly right.
+Rosettes is probably the simplest threading story in the stack.
 
-The rule is straightforward: **no mutable instance state during tokenization.** All lexer state lives in local variables. If your hot path uses only locals, you get thread-safety for free — no locks, no `ContextVar`, no copy-on-write. Just functions that take input and produce output.
+Every lexer in Rosettes is thread-safe by default, not because of locks, but because its mutable state lives in local variables.
+
+That is the whole model. If the hot path uses only local variables, thread-safety is almost free: no locks, no `ContextVar`, no copy-on-write. A syntax highlighter is small enough to get this right all the way through.
 
 ---
 
 :::{tip} Series context
-This is **Part 4 of 6** in *Free-Threading in the Bengal Ecosystem*. Rosettes is the syntax highlighting layer — used by [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) for code blocks and [Bengal](/blog/posts/bengal-free-threading-architecture/) for build-time highlighting.
+**Part 4 of 6** — *Free-Threading in the Bengal Ecosystem*. Rosettes is the syntax highlighting layer — used by [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) for code blocks and [Bengal](/blog/posts/bengal-free-threading-architecture/) for build-time highlighting.
 :::
 
 ---
 
-## Run it with free-threaded Python
+## Run it
 
 ```bash
 uv python install 3.14t
@@ -54,7 +53,7 @@ print(f'Highlighted {len(results)} blocks')
 "
 ```
 
-For 8+ blocks, `highlight_many()` uses `ThreadPoolExecutor`. On Python 3.14t, that's real parallelism.
+For 8+ blocks, `highlight_many()` uses `ThreadPoolExecutor`. On Python 3.14t, that becomes real parallelism without the caller having to learn a different API.
 
 ---
 
@@ -77,19 +76,19 @@ For 8+ blocks, `highlight_many()` uses `ThreadPoolExecutor`. On Python 3.14t, th
   - 2.5x
 :::
 
-The batch threshold matters. For small batches, thread overhead dominates. Rosettes uses 8 blocks as the cutoff — below that, sequential is faster. Benchmarking showed 4 workers as the sweet spot for throughput.
+Rosettes uses 8 blocks as the threshold for switching to parallel. Below that, thread overhead dominates, so the library stays simple and cheap.
 
 ---
 
-## Local variables only — no instance state
+## Local variables only
 
-This is the core pattern. Lexer state lives in local variables, never in `self`:
+The key design rule is simple: lexer state lives in local variables, never in `self`.
 
 :::{tab-set}
 :::{tab-item} Wrong — instance state
 ```python
 def tokenize(self, code):
-    self.pos = 0          # Shared across threads!
+    self.pos = 0          # Shared across threads
     self.line = 1         # Race condition
     self.line_start = 0   # Data corruption
     while self.pos < len(code):
@@ -112,13 +111,13 @@ def tokenize(self, code, start=0, end=None):
 :::
 :::
 
-`pos`, `line`, `line_start` — all local. Multiple threads can call `tokenize()` on the same lexer instance concurrently. The lexer instance is effectively stateless during tokenization.
+`pos`, `line`, and `line_start` are all local. Multiple threads can call `tokenize()` on the same lexer instance concurrently because the instance is effectively stateless during tokenization.
 
 ---
 
 ## Frozen lookup tables
 
-Keyword and character-set lookups use `frozenset` — O(1) membership and immutable:
+Keyword and character-set lookups use `frozenset`:
 
 ```python
 _KEYWORDS: frozenset[str] = frozenset(
@@ -129,16 +128,15 @@ DIGITS: frozenset[str] = frozenset("0123456789")
 IDENT_START: frozenset[str] = frozenset(
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
 )
-WHITESPACE: frozenset[str] = frozenset(" \t\n\r\f\v")
 ```
 
-In the tokenize loop: `if word in _KEYWORDS`, `if char in self.WHITESPACE`. Nobody can mutate these. Safe to share across threads without any protection.
+That gives O(1) membership checks with immutable data structures that are safe to share across threads without protection. Nobody can mutate them at runtime.
 
 ---
 
 ## No regex — scan_while instead
 
-Like [Patitas](/blog/posts/patitas-free-threading-markdown-parser/), Rosettes avoids regex in the hot path. The building block is `scan_while`:
+Like [Patitas](/blog/posts/patitas-free-threading-markdown-parser/), Rosettes avoids regex in the hot path. The core building block is `scan_while`:
 
 ```python
 def scan_while(code: str, pos: int, char_set: frozenset[str]) -> int:
@@ -149,17 +147,17 @@ def scan_while(code: str, pos: int, char_set: frozenset[str]) -> int:
     return pos
 ```
 
-Single pass. No backtracking. O(n) guaranteed. Tests run pathological inputs (nested parens, repeated escapes) with a 1-second timeout to verify linear scaling.
+Single pass. No backtracking. O(n) guaranteed. Tests run pathological inputs, including nested parens and repeated escapes, with a 1-second timeout to verify linear scaling.
 
-:::{warning} ReDoS in syntax highlighters
-Syntax highlighters are often overlooked as a ReDoS vector. If your highlighter runs server-side on user-submitted code (documentation sites, paste services, code review tools), a regex-based lexer is an attack surface. Rosettes eliminates that by construction.
+:::{warning}
+Syntax highlighters are an overlooked ReDoS vector. If your highlighter runs server-side on user-submitted code — documentation sites, paste services, code review tools — a regex-based lexer is an attack surface. Rosettes eliminates that by construction.
 :::
 
 ---
 
-## Immutable everything else
+## Immutable output
 
-Tokens, config, and formatters are all immutable:
+Tokens, config, and formatters are all frozen:
 
 ```python
 class Token(NamedTuple):
@@ -169,46 +167,29 @@ class Token(NamedTuple):
     column: int = 1
 
 @dataclass(frozen=True, slots=True)
-class HighlightConfig:
-    hl_lines: frozenset[int] = frozenset()
-    ...
-
-@dataclass(frozen=True, slots=True)
 class HtmlFormatter:
     config: FormatConfig = field(default_factory=FormatConfig)
     ...
 ```
 
-No defensive copying when passing tokens between workers. The formatter receives tokens, formats them, returns a string. No shared mutable state at any layer.
-
----
-
-## highlight_many() — parallel by default
-
-```python
-if len(items_list) < 8:
-    return [_highlight_one(it) for it in items_list]
-
-max_workers = min(4, os.cpu_count() or 4)
-with ThreadPoolExecutor(max_workers=max_workers) as executor:
-    return list(executor.map(_highlight_one, items_list))
-```
-
-Each worker calls `highlight()`. Lexers use locals only. Formatters are frozen. On 3.14t, real parallelism. On GIL builds, it falls back gracefully — the code is correct either way, you just don't get the speedup.
+That means no defensive copying when passing tokens between workers. The formatter receives tokens, formats them, and returns a string. No shared mutable state at any layer.
 
 ---
 
 ## What this means in practice
 
-Rosettes is small — ~55 language lexers, pure Python, zero dependencies. The threading model is the simplest in the stack: use local variables for mutable state, `frozenset` for lookup tables, frozen dataclasses for config and output. No locks, no `ContextVar`, no copy-on-write. When the hot path is already stateless, thread-safety is free.
+Rosettes is small: about 55 language lexers, pure Python, zero dependencies. Its threading model is the simplest in the stack. Local variables handle mutable state, `frozenset` handles lookup tables, and frozen structures handle config and output.
 
-Rosettes powers syntax highlighting in [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) (Markdown code blocks) and [Bengal](/blog/posts/bengal-free-threading-architecture/) (build-time highlighting for documentation sites).
+When the hot path is already stateless, thread-safety stops being a feature you add later and becomes the natural consequence of the design.
 
 ---
 
 ## Further reading
 
-- [Python experimental support for free threading](https://docs.python.org/3/howto/free-threading-python.html)
-- [Rosettes documentation](https://lbliii.github.io/rosettes/)
+- [Rosettes documentation](https://lbliii.github.io/rosettes/) — language support and formatter reference
 - [Rosettes source](https://github.com/lbliii/rosettes)
 - **Next in series:** [Pounce — Thread-Based ASGI Workers](/blog/posts/pounce-free-threading-asgi-server/)
+
+## Related
+
+- [The Python Free-Threading Ecosystem in 2026](/blog/posts/python-free-threading-ecosystem-2026/) — who's ready for NoGIL

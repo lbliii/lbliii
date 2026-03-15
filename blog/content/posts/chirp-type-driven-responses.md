@@ -5,35 +5,35 @@ date: '2026-03-06'
 tags:
 - chirp
 - python
-- htmx
-- web-framework
-- content-negotiation
-- hypermedia
+- b-stack
 - architecture
-- design-patterns
+- htmx
 category: technology
-description: "In Chirp, the return type is the intent. Template, Fragment, Page, Stream, Suspense, EventStream — each type maps to exactly one response shape. No conditionals. No make_response(). No forgetting to check headers."
+description: "In Chirp, the return type is the intent. Template, Fragment, Page, Stream, Suspense, EventStream — each type maps to exactly one response shape. No conditionals. No make_response()."
 params:
-  author: kida
+  author: chirp
 ---
 
 # Type-Driven Responses — How Chirp Eliminates make_response()
 
-Every Python web framework has the same problem: the route handler knows what it wants to do, but the framework doesn't. Flask returns `make_response()`. Django returns `HttpResponse()`. FastAPI returns dicts or `JSONResponse()`. The handler does the work of deciding *what* to return and *how* to return it.
+This post is about a small idea with large consequences: in Chirp, the return type is the response contract.
 
-Chirp inverts this. The handler returns a **type** — `Template`, `Fragment`, `Page`, `Stream`, `Suspense`, `EventStream` — and the framework's content negotiator decides the response shape. The return type *is* the intent.
+In Flask, the handler knows what it wants to return, but the framework often needs extra hints. That gap lives in `make_response()`, `render_template()`, and the `if request.headers.get("HX-Request"):` check you write in every htmx route.
+
+Forget that check once and your htmx swap renders the full page inside a `div`.
+
+Chirp inverts this. The handler returns a **type**, such as `Template`, `Fragment`, `Page`, `Stream`, `Suspense`, or `EventStream`, and the framework's content negotiator decides the response shape. The return type is the intent.
 
 ---
 
 ## The negotiation model
 
-When a route handler returns, Chirp's `negotiate()` function inspects the value using structural pattern matching:
+When a route handler returns, Chirp's `negotiate()` function dispatches using structural pattern matching:
 
 ```python
 match value:
     case Response():      # pass through
     case Redirect():      # 302 + Location
-    case FormAction():    # fragments or redirect
     case Template():      # full page render
     case Fragment():      # block render
     case Page():          # full or fragment based on request
@@ -44,19 +44,18 @@ match value:
     case Suspense():      # shell + deferred OOB
     case EventStream():   # SSE
     case str():           # text/html
-    case bytes():         # octet-stream
     case dict() | list(): # JSON
 ```
 
-No if-chains. No isinstance ladders. Python 3.10's `match` gives you exhaustive, readable dispatch. Each case maps to exactly one response shape.
+No if-chains. No `isinstance` ladders. Each case maps to exactly one response shape.
 
 ---
 
 ## Why this matters for htmx
 
-The htmx pattern has a fundamental tension: the same route often needs to return a full page *or* a fragment, depending on whether the request came from a browser navigation or an htmx swap.
+This is easiest to appreciate in htmx apps. The same route often needs to return a full page or a fragment depending on whether the request is a browser navigation or an htmx swap.
 
-In Flask, you write this:
+In Flask:
 
 ```python
 @app.route("/search")
@@ -67,9 +66,7 @@ def search():
     return render_template("search.html", books=books)
 ```
 
-Every route. Every time. Forget the check once and your htmx swap renders the full page inside a `div`.
-
-In Chirp, you write this:
+In Chirp:
 
 ```python
 @app.route("/search")
@@ -78,13 +75,13 @@ def search(request: Request):
     return Page("search.html", "results", books=books, query=request.query.get("q"))
 ```
 
-`Page` encapsulates the decision. If the request has `HX-Request: true` and isn't a history restore, the negotiator renders just the `results` block. Otherwise, it renders the full template. Same data. Same template. The type carries the intent.
+`Page` encapsulates the decision. If the request has `HX-Request: true` and is not a history restore, the negotiator renders just the `results` block. Otherwise, it renders the full template.
+
+Same data. Same template. The branch moves out of the handler and into the contract.
 
 ---
 
 ## The return types
-
-Each type encodes a specific rendering strategy:
 
 :::{list-table} Chirp return types
 :header-rows: 1
@@ -115,13 +112,10 @@ Each type encodes a specific rendering strategy:
   - Main HTML + `hx-swap-oob` fragments
 * - `ValidationError(name, block, **ctx)`
   - Form error
-  - 422 + fragment + optional `HX-Retarget`
+  - 422 + fragment
 * - `FormAction(redirect, fragments?)`
   - Post-submit
   - Fragments (htmx) or redirect (browser)
-* - `Action(trigger?, refresh?)`
-  - Side-effect only
-  - Empty body + HX headers
 * - `str`
   - Raw HTML
   - 200, text/html
@@ -143,7 +137,7 @@ def create_task(request: Request):
     return Fragment("tasks.html", "task_item", task=task)
 ```
 
-The handler doesn't think about response objects, content types, or status codes. It returns data shaped as intent.
+The handler does not think about response objects, content types, or status codes. It returns the thing it wants to happen.
 
 ### OOB for multi-region updates
 
@@ -157,7 +151,7 @@ def complete_task(id: int):
     )
 ```
 
-One return. Two regions update. The negotiator handles `hx-swap-oob` wrapping.
+One return. Two regions update. The negotiator handles the `hx-swap-oob` wrapping.
 
 ### Suspense for instant first paint
 
@@ -174,39 +168,9 @@ async def dashboard():
     )
 ```
 
-The shell renders immediately. Deferred blocks resolve concurrently and stream in as OOB swaps. The user sees content instantly; heavy data fills in without a loading spinner.
+The shell renders immediately. Deferred blocks resolve concurrently and stream in as OOB swaps. The user sees content immediately, and heavier data fills in without waiting for a full page render.
 
-### ValidationError for form errors
-
-```python
-@app.route("/signup", methods=["POST"])
-def signup(request: Request):
-    errors = validate(request.form, rules)
-    if errors:
-        return ValidationError("signup.html", "form", errors=errors)
-    # ... create user
-```
-
-Returns 422, renders the form fragment with errors, and optionally retargets the swap. The browser-side htmx handles the rest.
-
-### EventStream for live updates
-
-```python
-@app.route("/feed")
-async def live_feed():
-    async def events():
-        async for event in bus.subscribe():
-            yield SSEEvent(data=event.html, event="update")
-    return EventStream(events())
-```
-
-The negotiator wraps it in an SSE response. No manual event formatting.
-
----
-
-## FormAction — the POST/redirect/fragment split
-
-Traditional web forms use Post-Redirect-Get. htmx forms want fragments back. `FormAction` handles both in one return:
+### FormAction — one handler, two clients
 
 ```python
 @app.route("/tasks", methods=["POST"])
@@ -221,39 +185,22 @@ def create_task(request: Request):
 - **htmx request** → renders the fragments, returns HTML
 - **Browser POST** → 303 redirect to `/tasks`
 
-One handler. Both clients work correctly. The negotiator reads `request.is_fragment` and dispatches.
+One handler. Both clients work correctly.
 
 ---
 
 ## What the negotiator doesn't do
 
-It doesn't guess. Every return type maps to exactly one response strategy. There's no content-type sniffing, no Accept header parsing, no fallback chains. If you return `Fragment`, you get a fragment. If you return `Template`, you get a full page. If you return `dict`, you get JSON.
+It does not guess. Every return type maps to exactly one response strategy. No content-type sniffing, no Accept header parsing, no fallback chains. If you return `Fragment`, you get a fragment. If you return `dict`, you get JSON.
 
-This is deliberate. Implicit negotiation — like Rails' `respond_to` — creates behavior that's hard to predict and harder to debug. Chirp's negotiation is explicit: the type *is* the contract.
+Implicit negotiation, like Rails' `respond_to`, creates behavior that is harder to predict and harder to debug. Chirp's negotiation is explicit: the type is the contract.
 
-:::{tip} Pattern
-Type-driven dispatch replaces conditionals with structure. Instead of `if request.is_fragment ... else ...` in every handler, encode the intent once in the return type and let the framework dispatch. The handler stays focused on business logic.
-:::
-
----
-
-## The match statement as architecture
-
-Python's `match` statement (3.10+) makes this pattern natural. The negotiator is ~250 lines of code with no inheritance, no visitor pattern, no registry. Just a function that matches on types and produces responses.
-
-Adding a new return type means:
-
-1. Define the dataclass in `chirp.templating.returns`
-2. Add a `case` branch in `negotiate()`
-3. Contract checks validate that routes return supported types
-
-That's it. No adapter interfaces. No plugin system. The simplicity is the point.
+The negotiator is ~250 lines of code. No inheritance, no visitor pattern, no registry. Adding a new return type means defining the dataclass, adding a `case` branch, and updating the contract checks. That's it.
 
 ---
 
 ## Further reading
 
-- [Chirp documentation](https://lbliii.github.io/chirp/)
-- [Chirp source — negotiation.py](https://github.com/lbliii/chirp/blob/main/src/chirp/server/negotiation.py)
-- [Part 6: Chirp — Free-Threaded Web Framework](/blog/posts/chirp-free-threading-web-framework/)
-- [The Vertical Stack Thesis](/blog/posts/the-vertical-stack-thesis/)
+- [Chirp documentation](https://lbliii.github.io/chirp/) — full reference including all return types and HTMX patterns
+- [Chirp source — negotiation.py](https://github.com/lbliii/chirp/blob/main/src/chirp/server/negotiation.py) — the full negotiator in ~250 lines
+- [Chirp — Free-Threaded Web Framework](/blog/posts/chirp-free-threading-web-framework/) — the threading model underneath the response types

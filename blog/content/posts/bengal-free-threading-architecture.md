@@ -11,23 +11,23 @@ tags:
 - bengal
 - python
 - free-threading
-- ssg
-- concurrency
-- python-3.14
-- static-site-generator
-- nogil
-- parallel-rendering
+- b-stack
+- architecture
 category: technology
-description: "How Bengal achieves parallel page rendering and lock-free incremental builds on Python 3.14t — with architecture patterns, benchmark data, and lessons for the free-threading ecosystem"
+description: "How Bengal achieves parallel page rendering and lock-free incremental builds on Python 3.14t — architecture patterns and the design decisions behind them."
 params:
-  author: kida
+  author: bengal
 ---
 
 # Bengal SSG — Built for Python's Free-Threaded Future
 
-I built Bengal because I wanted a static site generator that could actually use all my cores. Python SSGs have a reputation: fast enough for small sites, but when you scale past a few hundred pages, build times crawl. The usual culprit is the GIL — Python's Global Interpreter Lock means threads don't give you real parallelism for CPU-bound work like rendering Markdown or compiling templates.
+I built Bengal because I wanted a static site generator that could actually use all my cores.
 
-Bengal takes a different path. It's designed from the ground up for **free-threaded Python** (PEP 703), and it's the top layer in a stack of six libraries — all pure Python, all targeting 3.14t — that this series will walk through.
+That is the practical promise of Bengal: on free-threaded Python, a bigger site does not have to mean a slower editing loop.
+
+Python SSGs have a reputation: fast enough for small sites, but once you scale past a few hundred pages, build times crawl. The usual culprit is the GIL. On traditional Python builds, threads do not give you real parallelism for CPU-bound work like rendering Markdown or compiling templates.
+
+Bengal takes a different path. It is designed for free-threaded Python 3.14t, and it sits at the top of a stack of six pure-Python libraries that all target `nogil`.
 
 ```mermaid
 flowchart TB
@@ -45,81 +45,45 @@ flowchart TB
     Patitas --> Rosettes
 ```
 
-Every library in this diagram is free-threading-ready. Every one declares `_Py_mod_gil = 0`. And this blog — the one you're reading — is built and served by this stack.
+Every library in this diagram declares `_Py_mod_gil = 0`. This blog is built and served by this stack.
 
 ---
 
-## The series
+:::{tip} Series context
+**Part 1 of 6** — *Free-Threading in the Bengal Ecosystem*. Each post covers one library and the threading patterns it uses.
 
-:::{tip} About this series
-This is **Part 1 of 6** in *Free-Threading in the Bengal Ecosystem*. Each post covers one library, the threading patterns it uses, and benchmark data comparing GIL vs free-threaded performance.
-
-- **Part 1: Bengal** — Parallel rendering, immutable snapshots, provenance *(you are here)*
+- **Part 1: Bengal** — Parallel rendering, immutable snapshots *(you are here)*
 - [Part 2: Kida](/blog/posts/kida-free-threading-template-engine/) — Copy-on-write, immutable AST, ContextVar
-- [Part 3: Patitas](/blog/posts/patitas-free-threading-markdown-parser/) — Parallel parsing, O(n) lexer, structural diff
-- [Part 4: Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) — Local-only state machines, frozenset lookups
-- [Part 5: Pounce](/blog/posts/pounce-free-threading-asgi-server/) — Thread-based ASGI workers, shared immutable config
+- [Part 3: Patitas](/blog/posts/patitas-free-threading-markdown-parser/) — O(n) lexer, parallel parsing
+- [Part 4: Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) — Local-only state, frozen lookup tables
+- [Part 5: Pounce](/blog/posts/pounce-free-threading-asgi-server/) — Thread-based workers, shared immutable config
 - [Part 6: Chirp](/blog/posts/chirp-free-threading-web-framework/) — Double-check freeze, ContextVar request isolation
 :::
 
 ---
 
-## Run it with free-threaded Python
+## Run it
 
 ```bash
 uv python install 3.14t
 uv run --python=3.14t bengal build
 ```
 
-Bengal detects free-threading at runtime and uses `ThreadPoolExecutor` when available. Same code paths either way — you get real parallelism when the GIL is disabled.
+Bengal detects free-threading at runtime and uses `ThreadPoolExecutor` when available. The important part for the reader is that you do not need a separate "parallel mode" API. The same commands work either way.
 
 ---
 
 ## Performance
 
-Here's what parallel rendering looks like on real sites. These numbers come from Bengal's benchmark suite (`tests/performance/`) running on a 1,000-page test site.
+On free-threaded Python, Bengal uses `ThreadPoolExecutor` for parallel page rendering. Build time scales with worker count — more cores mean faster full builds.
 
-:::{list-table} Parallel build scaling (1,000 pages)
-:header-rows: 1
-
-* - Workers
-  - Time
-  - Speedup
-* - 1
-  - ~9.0 s
-  - 1.0x
-* - 2
-  - ~5.0 s
-  - 1.8x
-* - 4
-  - ~3.0 s
-  - 3.0x
-* - 8
-  - ~2.5 s
-  - 3.6x
-:::
-
-:::{list-table} GIL vs free-threaded (1,000 pages, 4 workers)
-:header-rows: 1
-
-* - Build
-  - Time
-  - Notes
-* - Python 3.14 (GIL enabled)
-  - ~3.5 s
-  - Threads serialized
-* - Python 3.14t (PYTHON_GIL=0)
-  - ~2.0 s
-  - 1.75x speedup, real parallelism
-:::
-
-Incremental builds are where it gets dramatic: single-page changes rebuild in 35–80 ms. That's provenance-based invalidation, not thread count — but the architecture that enables fast incremental builds is the same one that enables safe parallelism.
+The bigger day-to-day win is incremental builds: a single-page change rebuilds in sub-second time. That is the difference between "wait for the build" and "barely notice it happened."
 
 ---
 
-## Detecting free-threaded Python at runtime
+## Detecting free-threading at runtime
 
-Bengal doesn't assume free-threading — it detects it:
+Bengal doesn't assume free-threading — it checks:
 
 ```python
 def is_free_threaded() -> bool:
@@ -136,19 +100,15 @@ def is_free_threaded() -> bool:
     return False
 ```
 
-When this returns `True`, Bengal spins up a `ThreadPoolExecutor` for page rendering. Each worker thread gets its own rendering pipeline (stored in `threading.local()`), so there's no contention on the hot path.
-
-:::{tip} Pattern
-`sys._is_gil_enabled()` is the authoritative runtime check. The `sysconfig` fallback handles builds configured with `--disable-gil` where the runtime API might not yet be available.
-:::
+When this returns `True`, Bengal spins up a `ThreadPoolExecutor` for page rendering. In plain English: Bengal asks the runtime what world it is in, then uses the same architecture with more parallelism when that world allows it.
 
 ---
 
 ## Immutable snapshots for lock-free rendering
 
-The trick to parallel rendering isn't spawning threads. It's avoiding locks in the hot path.
+The trick to parallel rendering is not just spawning threads. It is keeping locks out of the hot path.
 
-After content discovery, Bengal freezes the entire site into immutable dataclasses — `PageSnapshot`, `SectionSnapshot`, `SiteSnapshot`. All navigation trees, taxonomy indexes, and page metadata are pre-computed. During rendering, workers only read from these snapshots.
+After content discovery, Bengal freezes the entire site into immutable dataclasses — `PageSnapshot`, `SectionSnapshot`, `SiteSnapshot`. All navigation trees, taxonomy indexes, and page metadata are pre-computed. During rendering, workers only read from snapshots.
 
 ```python
 @dataclass(frozen=True, slots=True)
@@ -186,19 +146,19 @@ flowchart LR
     WN --> O
 ```
 
-This eliminated an entire tier of locks. Previously, `NavTreeCache` and `Renderer._cache_lock` were acquired during parallel rendering. Now, `SiteSnapshot.nav_trees` and `SiteSnapshot.top_level_*` are pre-computed in the snapshot builder. The rendering phase is lock-free.
+This eliminated an entire tier of locks. Previously, `NavTreeCache` and `Renderer._cache_lock` were acquired during rendering. Now, `SiteSnapshot.nav_trees` is pre-computed.
 
-:::{warning} Gotcha
-Frozen dataclasses with `slots=True` are critical — not just `frozen=True`. Without `__slots__`, Python still allocates a `__dict__` per instance, which means higher memory overhead and no protection against accidental attribute assignment.
+The result is simple to describe even if the implementation is not: by the time rendering starts, workers are reading frozen data instead of negotiating over shared mutable structures.
+
+:::{warning}
+`frozen=True` and `slots=True` — both matter. Without `__slots__`, Python still allocates a `__dict__` per instance. Higher memory, no protection against accidental attribute assignment.
 :::
 
 ---
 
 ## Context propagation into worker threads
 
-`ThreadPoolExecutor.submit()` does not inherit the calling thread's `ContextVar` values. If your template filters or logging use `ContextVar`s, they'll be empty in worker threads unless you propagate them.
-
-Bengal uses `contextvars.copy_context().run` as the callable passed to `submit`:
+`ThreadPoolExecutor.submit()` does not inherit the calling thread's `ContextVar` values. Bengal uses `contextvars.copy_context().run`:
 
 ```python
 ctx = contextvars.copy_context()
@@ -208,76 +168,15 @@ future_to_page = {
 }
 ```
 
-:::{tip} Pattern
-`executor.submit(ctx.run, fn, arg)` runs `fn(arg)` inside a copy of the parent's context. The copy includes all `ContextVar` values from the moment `copy_context()` was called. This is the standard pattern for ContextVar propagation into thread pools.
-:::
-
----
-
-## Thread-local vs ContextVar — when to use which
-
-Bengal uses two concurrency primitives deliberately:
-
-:::{tab-set}
-:::{tab-item} threading.local()
-**For per-worker state**: rendering pipelines, parsers. Each `ThreadPoolExecutor` worker gets its own instance. Correct for "one pipeline per thread."
-
-```python
-_thread_local = threading.local()
-
-def get_pipeline() -> RenderPipeline:
-    if not hasattr(_thread_local, "pipeline"):
-        _thread_local.pipeline = RenderPipeline()
-    return _thread_local.pipeline
-```
-:::
-:::{tab-item} ContextVar
-**For per-task context**: asset manifests, resolution stats, render context. Propagates across `contextvars.copy_context().run()`. Correct for "context that should follow the task."
-
-```python
-_manifest: ContextVar[AssetManifest] = ContextVar("manifest")
-
-def get_manifest() -> AssetManifest:
-    return _manifest.get()
-```
-:::
-:::
-
-Don't mix them. `ContextVar` is for "context that propagates with the task." `threading.local()` is for "one instance per worker thread."
-
----
-
-## Lock ordering when locks are unavoidable
-
-Some state *does* need locks — caches, provenance stores, taxonomy indexes. Bengal documents a global lock ordering (Tier 0 through Tier 7) in `bengal/concurrency.py` that every developer must follow:
-
-```mermaid
-flowchart TB
-    T0["Tier 0 — Config (read-only after init)"]
-    T1["Tier 1 — Provenance Store"]
-    T2["Tier 2 — Build Cache"]
-    T3["Tier 3 — Taxonomy Index"]
-    T4["Tier 4 — Template Cache"]
-    T5["Tier 5 — Effect Tracer"]
-    T6["Tier 6 — Asset Pipeline"]
-    T7["Tier 7 — Logging / Stats"]
-
-    T0 --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7
-```
-
-Acquire locks in ascending tier order. Never hold a higher-tier lock while acquiring a lower-tier one. That discipline prevents deadlocks under free-threading.
-
-:::{tip} Pattern
-Document your lock ordering. It's verbose, but it makes the threading model auditable. Bengal's `concurrency.py` maintains a full inventory — which lock protects what, and in which tier.
-:::
+`executor.submit(ctx.run, fn, arg)` runs `fn(arg)` inside a copy of the parent's context. All `ContextVar` values from the moment `copy_context()` was called are available in the worker.
 
 ---
 
 ## Provenance over manual dependencies
 
-Incremental builds are where many SSGs get messy. "Which pages depend on this template? Which taxonomy keys does this page invalidate?" — usually answered by a patchwork of detectors.
+Incremental builds in many SSGs become a patchwork of detectors. Which pages depend on this template? Which taxonomy keys does this page invalidate? Which data file affects this section?
 
-Bengal uses **content-addressed provenance** instead. Each rendered output is hashed with everything that influenced it: source files, templates, cascade data, taxonomy keys. When a file changes, Bengal recomputes provenance and filters — only outputs whose provenance changed need rebuilding.
+Bengal uses content-addressed provenance instead. Each rendered output is hashed with everything that influenced it: source files, templates, cascade data, taxonomy keys. When a file changes, Bengal recomputes provenance and rebuilds only outputs whose provenance changed.
 
 ```mermaid
 flowchart LR
@@ -288,41 +187,30 @@ flowchart LR
 
     P --> Check{Changed?}
     Check -->|Yes| Rebuild["Rebuild Page"]
-    Check -->|No| Skip["Skip — Use Cache"]
+    Check -->|No| Skip["Use Cache"]
 ```
 
-No manual dependency graph. The previous system used ~13 separate dependency detectors. Provenance collapsed them into one model and made incremental builds practical for large sites.
-
----
-
-## Effect tracing — one model to replace thirteen detectors
-
-Even with provenance, you need to *record* what each render depends on and invalidates. Bengal's `EffectTracer` does that with a single unified model:
-
-```python
-class EffectTracer:
-    def __init__(self) -> None:
-        self._effects: list[Effect] = []
-        self._lock = threading.Lock()
-        self._dep_index: dict[Path | str, list[Effect]] = defaultdict(list)
-        self._output_index: dict[Path, Effect] = {}
-```
-
-During rendering, effects are recorded — source files, layouts, includes, parent `_index.md`, data files. When files change, `tracer.invalidated_by(changed_files)` returns the precise set of outputs to rebuild. Thread-safe, because it only reads from the frozen `SiteSnapshot`.
+No manual dependency graph. The previous system used ~13 separate dependency detectors. Provenance collapsed them into one model.
 
 ---
 
 ## What this means in practice
 
-On free-threaded Python 3.14t with `PYTHON_GIL=0`, Bengal renders hundreds of pages in parallel without GIL contention. On standard Python, the same architecture runs — you just get sequential rendering until you switch interpreters.
+On free-threaded Python 3.14t, Bengal renders hundreds of pages in parallel without GIL contention. On standard Python, the same architecture runs — sequential rendering until you switch interpreters.
 
-The bigger win might be incremental builds. Provenance + effect tracing means rebuilds are fast and correct. Change one file, rebuild only what's affected — no stale cache, no over-invalidation. 35–80 ms for a single-page change on an 800-page site.
+The bigger win is probably incremental builds. Change one file. Rebuild only what's affected. 35–80 ms for a single-page change. That's fast enough that you stop noticing the build.
 
 ---
 
 ## Further reading
 
-- [Python experimental support for free threading](https://docs.python.org/3/howto/free-threading-python.html)
-- [Bengal documentation](https://lbliii.github.io/bengal/)
+- [Bengal documentation](https://lbliii.github.io/bengal/) — full reference including the snapshot model and cache architecture
 - [Bengal source](https://github.com/lbliii/bengal)
 - **Next in series:** [Kida — A Template Engine Built for Free-Threaded Python](/blog/posts/kida-free-threading-template-engine/)
+
+## Related
+
+- [Best Python Static Site Generators for 2026](/blog/posts/best-python-ssgs-2026/) — how Bengal compares to Pelican, MkDocs, and others
+- [Bengal vs Pelican vs MkDocs](/blog/posts/bengal-vs-pelican-vs-mkdocs/) — head-to-head comparison
+- [How to Build a Static Site with Free-Threaded Python](/blog/posts/how-to-build-static-site-free-threaded-python/) — step-by-step tutorial
+- [How to Migrate a Pelican or MkDocs Site to Bengal](/blog/posts/how-to-migrate-pelican-mkdocs-to-bengal/) — migration guide

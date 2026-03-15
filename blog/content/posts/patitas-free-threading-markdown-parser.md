@@ -12,36 +12,34 @@ tags:
 - python
 - free-threading
 - markdown
-- parsing
-- python-3.14
-- nogil
-- commonmark
-- redos
+- b-stack
 category: technology
-description: "How Patitas achieves lock-free parallel Markdown parsing with immutable AST, ContextVar config, and an O(n) ReDoS-proof parser — 6.6x speedup on 8 cores"
+description: "How Patitas achieves lock-free parallel Markdown parsing with immutable AST, ContextVar config, and an O(n) ReDoS-proof lexer — 6.6x speedup on 8 cores."
 params:
-  author: kida
+  author: patitas
 ---
 
 # Patitas — A Markdown Parser Built for Parallel Parsing
 
-Most Markdown parsers have two problems that nobody talks about in the same conversation: **security** and **concurrency**.
+Patitas is built around two claims: Markdown parsing should be safe on untrusted input, and it should scale across cores on free-threaded Python.
 
-The security problem is ReDoS. Regex-based lexers — and most Markdown parsers use regex — can backtrack catastrophically on malicious input. A carefully crafted string can lock your parser for minutes or hours. If your parser runs in a web app, that's a denial-of-service vector.
+Most Markdown parsers quietly compromise one of those. They either lean on regex-heavy parsing that can backtrack badly, or they make concurrency an afterthought.
 
-The concurrency problem is shared mutable state. Parser instances accumulate state: config dicts, cached ASTs, render context. Under free-threaded Python where the GIL no longer serializes access, threads race on that state.
+The regex problem is not theoretical. Submit a carefully crafted string that causes the engine to backtrack exponentially, and a parser can stall long enough to become a denial-of-service vector.
 
-Patitas solves both. It's a pure-Python Markdown parser for Python 3.14t — CommonMark 0.31.2 compliant, O(n) guaranteed (no regex in the hot path), and designed so that `executor.map(parse, docs)` just works.
+Patitas doesn't use regex in the hot path. It uses a hand-written finite state machine. Single-character lookahead. No backtracking. Processing time is linear in input length, guaranteed. Malicious Markdown is just slow Markdown — not a vulnerability.
+
+That's one problem. The other is concurrency.
 
 ---
 
 :::{tip} Series context
-This is **Part 3 of 6** in *Free-Threading in the Bengal Ecosystem*. Patitas is the Markdown layer — used by [Bengal](/blog/posts/bengal-free-threading-architecture/) for content parsing and by [Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) for code block highlighting.
+**Part 3 of 6** — *Free-Threading in the Bengal Ecosystem*. Patitas is the Markdown layer — used by [Bengal](/blog/posts/bengal-free-threading-architecture/) for content parsing.
 :::
 
 ---
 
-## Run it with free-threaded Python
+## Run it
 
 ```bash
 uv python install 3.14t
@@ -56,7 +54,7 @@ print(f'Parsed {len(results)} documents in parallel')
 "
 ```
 
-No special API. No locks. Just `executor.map(parse, docs)`.
+No special API. No "parallel parser" mode. Just `executor.map(parse, docs)`.
 
 ---
 
@@ -77,17 +75,13 @@ No special API. No locks. Just `executor.map(parse, docs)`.
   - ~6.6x
 :::
 
-Near-linear scaling on 8 cores. The architecture that makes this possible: immutable AST, ContextVar for config, single-use lexer/parser instances. No shared mutable state between parses.
+The scaling is the headline. The reason it happens is the architecture underneath it: immutable AST, `ContextVar` for config, and single-use lexer and parser instances. No shared mutable state between parses.
 
 ---
 
-## The ReDoS problem
+## The O(n) lexer
 
-:::{warning} Why this matters
-Many Markdown parsers use regex patterns like `r'\[([^\]]*)\]\(([^)]*)\)'` for links. On pathological input — say, `[` repeated 50 times without a closing `]` — the regex engine backtracks exponentially. In a web application, an attacker can submit Markdown that locks your parser thread for seconds or minutes.
-:::
-
-Patitas uses a hand-written finite state machine instead:
+The first piece is the lexer. Its goal is simple: always move forward.
 
 ```python
 """State-machine lexer with O(n) guaranteed performance.
@@ -101,11 +95,11 @@ No regex in the hot path. Zero ReDoS vulnerability by construction.
 """
 ```
 
-Single-character lookahead. No backtracking. Processing time scales linearly with input length. Safe for untrusted input in web apps and APIs.
+Single-character lookahead. No backtracking. That makes it safe for untrusted input in web apps, APIs, and CI pipelines that process user-submitted docs.
 
 ---
 
-## Immutable AST from the start
+## Immutable AST
 
 All AST nodes are frozen dataclasses with `tuple` children:
 
@@ -120,22 +114,15 @@ class Strong(Node):
     children: tuple[Inline, ...]
 ```
 
-:::{tab-set}
-:::{tab-item} Why tuple, not list
-`tuple` is immutable — no one can append, remove, or reorder children after construction. Combined with `frozen=True`, this means AST nodes are hashable, comparable via `==`, and safe to pass between threads without copying.
-:::
-:::{tab-item} Why this enables parallelism
-Immutable AST means safe to share across threads. No one can mutate a node. Structural diff, transforms, and incremental parsing all build on that guarantee. When multiple threads parse different documents, their ASTs can coexist without any synchronization.
-:::
-:::
+`tuple` over `list` means no appending and no reordering after construction. Combined with `frozen=True`, AST nodes are hashable, comparable via `==`, and safe to pass between threads without copying.
+
+That is the concurrency story in one sentence: each parse produces a finished value, not a mutable tree that other code has to tiptoe around.
 
 ---
 
 ## ContextVar for parse configuration
 
-Parse config (tables, footnotes, math, directive registry) needs to be available deep in the parser. Storing it on a shared `Markdown` instance would require locks when multiple threads parse with different configs.
-
-Patitas uses `ContextVar` instead:
+Parse config such as tables, footnotes, math, and directive registry needs to be available deep in the parser. Storing it on a shared `Markdown` instance would require locks when multiple threads parse with different configs.
 
 ```python
 _parse_config: ContextVar[ParseConfig] = ContextVar(
@@ -143,13 +130,13 @@ _parse_config: ContextVar[ParseConfig] = ContextVar(
 )
 ```
 
-Each thread has its own config. Thread A can parse with tables enabled while thread B parses with math enabled — they don't interfere. No locks.
+Thread A can parse with tables enabled while thread B parses with math enabled. They do not interfere, and the caller does not need to think about locking.
 
 ---
 
 ## Single-use lexer and parser
 
-The lexer and parser hold mutable state during a parse — position, line number, block stack. Instead of making them thread-safe with locks, Patitas makes them **single-use**:
+The lexer and parser still hold mutable state during a parse: position, line number, block stack. Instead of making those objects shareable, Patitas makes them single-use:
 
 ```python
 # Each parse() call creates fresh instances
@@ -157,65 +144,28 @@ parser = Parser(source, source_file=source_file)
 blocks = parser.parse()
 ```
 
-Create, use, discard. No shared mutable state between parses. The `parse()` entry point handles config via ContextVar, creates the parser, runs it, and returns the immutable AST. Parallelism is trivial: `executor.map(parse, docs)`.
-
-:::{tip} Pattern
-Single-use instances are often simpler than lock-protected shared instances. The cost of creating a parser is small compared to the parse itself. The benefit is zero contention.
-:::
+Create, use, discard. The cost of creating a parser is small compared to the parse itself, and the benefit is zero contention between parses.
 
 ---
 
-## Incremental parsing with frozen trees
+## Incremental parsing
 
-When the user edits one paragraph in a 100KB document, re-parsing everything is wasteful. Patitas has `parse_incremental()` — re-parse only the affected region and splice:
+When a user edits one paragraph in a 100KB document, re-parsing everything is wasteful. `parse_incremental()` re-parses only the affected region and splices the result back together:
 
 ```python
 def parse_incremental(
     new_source, previous, edit_start, edit_end, new_length, *,
     source_file=None,
 ) -> Document:
-    # Find affected block range
     first_affected, last_affected = _find_affected_range(
         old_blocks, edit_start, edit_end
     )
-    # Re-parse the affected region only
     new_blocks = _parse_region(region_source, reparse_start, source_file)
-    # Splice: unchanged prefix + new middle + adjusted suffix
     result_children = (*before, *new_blocks, *adjusted_after)
     return Document(location=loc, children=result_children)
 ```
 
-The existing AST is immutable — you can slice it, pass parts to other threads, and build a new Document from pieces. `dataclasses.replace()` adjusts offsets in the "after" blocks. ~200x faster than full re-parse for small edits.
-
----
-
-## Structural diff on frozen nodes
-
-Patitas has `diff_documents(old, new)` — structural diff for ASTs. The fast path: `==` on frozen nodes. If two nodes are equal, skip the entire subtree:
-
-```python
-def diff_documents(
-    old: Document, new: Document, *, recursive: bool = False
-) -> tuple[ASTChange, ...]:
-    """Unchanged subtrees are skipped in O(1) via == on frozen nodes."""
-```
-
-Frozen dataclasses are hashable and comparable. Structural equality is O(n) in the worst case, but when most of the tree is unchanged (the typical incremental edit), the fast path dominates.
-
----
-
-## Immutable transforms
-
-`transform(doc, fn)` walks the AST bottom-up and produces a new tree:
-
-```python
-def transform(doc: Document, fn: Callable[[Node], Node | None]) -> Document:
-    """Apply a function to every node, returning a new tree.
-    The original tree is untouched.
-    """
-```
-
-Pure function. No side effects. Safe to call from any thread. Sanitization policies (`strip_html`, `strip_dangerous_urls`) use `transform()` for AST rewriting — composable, immutable, thread-safe.
+Because the existing AST is immutable, you can slice it, pass parts to other threads, and build a new `Document` from pieces. That is why small edits can be roughly 200x faster than a full re-parse.
 
 ---
 
@@ -223,13 +173,17 @@ Pure function. No side effects. Safe to call from any thread. Sanitization polic
 
 On free-threaded Python 3.14t, `executor.map(parse, docs)` scales to ~6.6x on 8 cores. 1,000 documents parsed in parallel with no locks and no special API. The O(n) lexer means you can safely parse untrusted Markdown in web applications without ReDoS risk.
 
-Patitas is the Markdown layer in the Bengal ecosystem — it feeds parsed content to [Bengal](/blog/posts/bengal-free-threading-architecture/) for rendering and uses [Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) for syntax highlighting in code blocks.
+Patitas feeds [Bengal](/blog/posts/bengal-free-threading-architecture/) for static site rendering. Every code block in every docs site goes through Patitas — and from there, to [Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) for highlighting.
 
 ---
 
 ## Further reading
 
-- [Python experimental support for free threading](https://docs.python.org/3/howto/free-threading-python.html)
-- [Patitas documentation](https://lbliii.github.io/patitas/)
+- [Patitas documentation](https://lbliii.github.io/patitas/) — full API reference including incremental parsing and transforms
 - [Patitas source](https://github.com/lbliii/patitas)
-- **Next in series:** [Rosettes — Immutable State Machines for Thread-Safe Syntax Highlighting](/blog/posts/rosettes-free-threading-syntax-highlighter/)
+- **Next in series:** [Rosettes — Lock-Free Syntax Highlighting](/blog/posts/rosettes-free-threading-syntax-highlighter/)
+
+## Related
+
+- [Why We Wrote Our Own Markdown Parser (And When You Shouldn't)](/blog/posts/why-we-wrote-our-own-markdown-parser/) — the ReDoS problem and when to use markdown or mistletoe instead
+- [The Python Free-Threading Ecosystem in 2026](/blog/posts/python-free-threading-ecosystem-2026/) — who's ready for NoGIL

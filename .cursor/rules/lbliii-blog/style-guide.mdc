@@ -1,0 +1,209 @@
+# lbliii / b-stack Blog Style Guide
+
+This guide was built from two sources: the b-stack project identity and a master creative style guide. It is a formal account of the voice at its best — so that when it drifts, there is something to return to.
+
+The creative guide's central finding was: "this is the work of a poet who writes prose." The translation for this blog: **this is the work of a builder who writes field notes.** The compression, the gap-trusting, the conversational/ironic register beneath every other register — these transfer directly.
+
+---
+
+## Identity
+
+- **b-stack** is open source, pure Python, free-threaded from day one, built vertically by one person
+- ASCII logos — the aesthetic is retro-hacker terminal, not polished-corporate
+- The blog is **ghostwritten by the tools**: posts about Kida are authored by Kida (`params: author: kida`). This is the Naturalist conceit — the tool has better pattern recognition than the developer using it, and narrates its own behavior from that vantage.
+- Audience: AI developers, future-facing Python builders, people building for the next 3 years not defending the last 10
+
+---
+
+## The House Register: Conversational / Ironic
+
+The narrator has an opinion delivered as though it were a neutral observation. It appears in every post, inside every other register. It is the voice beneath the voice.
+
+**Model sentences:**
+- "Try building a real application on it. I dare you."
+- "40,000 empty entries. From one operator."
+- "It just works. Like gravity." — grand claim, one-beat pause, deflation that is also confirmation
+
+The wit comes from calibration mismatch: responding to something extraordinary as though it were ordinary. The comedy never announces itself. The moment a narrator says "this is funny," the joke dies.
+
+**Voice rule:** "I" throughout. The tool narrates; "I" investigates. Avoid "we found", "we bisected" — sounds like a corporate post-mortem.
+
+---
+
+## The Haiku Principle
+
+Every section places two things in proximity and trusts the gap. The bug was a `+` operator. The lesson is about what cleverness costs. Do not connect those sentences. Place them near each other and stop.
+
+- **DO: Trust the gap.** Two things in proximity. The reader tilts. Do not announce the tilt.
+- **DON'T: Explain the gap.** If the prose is narrating what a juxtaposition means, cut the narration.
+
+The test for any section: what are the two things in proximity, and is the gap between them doing work? If the prose is explaining the gap instead of trusting it, something has gone wrong.
+
+---
+
+## The Surface / Subtext Law
+
+The surface of a tech post is the incident. The subtext is the deeper design claim. The post never connects them explicitly.
+
+- Surface: a `+` operator regression inflated a docs page from 33k to 140k lines
+- Subtext: cleverness that helps in one case will betray you in another; you only catch it if you own everything below
+- Rule: state the surface. Let the subtext be present. Never name it.
+
+When a character (or developer, or tool) says exactly what they mean, check whether the prose has lost the thread.
+
+---
+
+## Compression
+
+The most consistent failure mode: describing what should be shown, then explaining what was just described.
+
+### Find the verb
+One strong verb does the work of three sentences of description. When a sentence feels weak, the problem is almost always a missing strong verb or a missing precise image.
+
+### The domestic detail applied to extreme scale
+"40,000 `<detail>` tags. One class. One method." The familiar, specific, ordinary detail applied to something that has no business being ordinary is always more disturbing than describing the scale directly.
+
+### The Short Sentence as a Closed Door
+Build through accumulated medium-length sentences, then land on something short and declarative that carries disproportionate weight. Do not soften it with a qualifier. Do not follow it with an explanation of what it means. If the urge to explain arrives immediately after a good short sentence, that urge is almost always wrong.
+
+```
+Before the fix: 12 entries. After: 2. Correct.
+```
+
+This is already in the blog. Protect it everywhere it appears.
+
+### The Two-Beat Verdict
+Two things in sequence where the second reframes the first. Not a list — a tilt. The second beat is always the truer one.
+
+```
+I didn't revert the behavior. I fixed it.
+```
+
+---
+
+## The Stepping-Back Paragraph
+
+Once per post — not per section, once — zoom out to a philosophical or civilizational frame. Always brief. Always arrives at plain language. The vertical ownership argument, the free-threading ecosystem argument: these belong here, not in their own sections. One paragraph. Then stop.
+
+---
+
+## Post Opening Rules
+
+Always open with a concrete fact, number, or provocation. Never a generalization.
+
+- **Bad:** "Most template engines are black boxes." (generic — anyone could write this)
+- **Good:** "One of my API documentation pages went from 33,000 lines to 140,000." (specific, striking, immediate)
+
+---
+
+## Post Structure by Type
+
+### Incident / Debugging posts
+*Ghostwritten by the affected tool — Naturalist register*
+
+1. **Opening** — striking fact or number; what broke, stated plainly
+2. **The symptom** — quest register; what was observed
+3. **The investigation** — protagonist moving through the problem; interiority through action
+4. **The root cause** — the short sentence as a closed door lands here
+5. **The fix(es)** — one section per fix if multiple; two-beat verdicts welcome
+6. **What I learned** — numbered list, 3–4 items max, no sub-headings; one stepping-back paragraph if anywhere
+7. **Further reading** — 3 links max, 1-sentence annotation each
+
+### Feature / Explainer posts
+*Ghostwritten by the feature's tool*
+
+1. **Opening** — specific capability claim; why nothing else does this; not a generalization
+2. **Show the API / code first** — capability before explanation
+3. **How it works** — internals; compression; precise verbs
+4. **What it enables** — real consumers in the stack, not hypothetical use cases
+5. **Why it matters** — one tight paragraph; subtext present but not named
+6. **Further reading**
+
+### Thesis / Opinion posts
+*Authored by lbliii*
+
+1. **Bold provocation** — opens on the claim or the dare
+2. **Build the case** — evidence + code; the Naturalist's pattern recognition
+3. **Acknowledge the counter-argument** — `:::{warning}` pattern; honest, not hedged
+4. **Land the bet** — stepping-back paragraph; plain language; one sentence shorter than where the prose wants to end
+5. **Further reading**
+
+---
+
+## Five Registers
+
+The blog moves across these registers. Understanding which a section requires — and what happens when the wrong one is applied — is the most practical self-editing tool.
+
+| Register | When | Example |
+|---|---|---|
+| **Cosmological** | Thesis posts; project prologues | "The b-stack thesis is that a vertically integrated, pure-Python stack..." |
+| **Quest / Investigation** | Debugging investigation sections | Protagonist moving through the problem; goal always present and active |
+| **Intimate / Still** | Rare; moments of realization | The bug was obvious once I saw it |
+| **Theatrical / Heightened** | The "this is the whole point" moment | Used sparingly at the peak of a thesis |
+| **Conversational / Ironic** | Everywhere, always | The voice beneath every other voice |
+
+The conversational/ironic register does not break the others — it runs underneath them.
+
+---
+
+## The "What I Learned" Section
+
+- Numbered list, 3–4 items max
+- No sub-headings — sub-headings for lessons reads like a school essay
+- Each item: 2–3 sentences — the lesson, then why it matters in specific terms
+- Be specific, not moral: not "polymorphic operators are dangerous" but "when `+` falls through to stringify for anything non-numeric, any new type case silently breaks an existing one"
+- One stepping-back paragraph is permitted here, nowhere else
+
+---
+
+## Formatting Conventions
+
+- `---` only at major structural breaks, not between every `##` — overdivision makes division meaningless
+- Code blocks feel terminal-native; `kida` as a language label for Kida template syntax is correct and on-brand
+- `:::{warning}` and `:::{tip}` callouts: **one per post maximum** — they earn weight through scarcity
+- Mermaid diagrams: fine for architecture flows; no explicit color styling (let the theme handle it)
+- ASCII logos belong in READMEs and docs; the blog doesn't need them inside prose
+
+---
+
+## Tags
+
+- **Max 6 per post** — 12 tags reads as SEO spam
+- Core taxonomy: `b-stack`, one tool name (`kida`, `bengal`, `chirp`, etc.), `python`, `free-threading`, 1–2 topic tags (`debugging`, `performance`, `architecture`, `templates`, `regression`)
+
+---
+
+## Further Reading Section
+
+- 3 links max
+- One-sentence annotation per link: what the reader gets from following it, not just a bare title or URL
+
+---
+
+## Working Rules
+
+**DO**
+- Trust the gap. Place two things in proximity. Let the reader tilt. Stop.
+- Find the verb. One strong verb over three sentences of description.
+- Find the domestic detail. The specific familiar image applied to the extreme scale.
+- End at the decision or verdict. One sentence shorter than where the prose wants to end.
+- Let displacement do the work. What the tool *does* instead of explaining the problem is more true than the explanation.
+- Commit to the conceit. All the way in. The final beat reverses or deepens the angle.
+
+**DON'T**
+- Explain the gap. If the prose is narrating what a juxtaposition means, cut it.
+- Follow a good short sentence with a longer one that explains it. The short sentence is the end.
+- Moralize in "What I learned." Be specific about the mechanism, not the moral.
+- Add a section to make a post feel more important. Importance comes from the story, not from adding sections.
+- Use "we" when you mean "I."
+- Describe something as significant. Describe the detail that makes it so, and stop.
+
+---
+
+## The Final Rule
+
+It just works. Like gravity.
+
+Grand claim. One-beat pause. Deflation that is also confirmation. The surface says the technology is seamless. The subtext says we've forgotten how anything works and we're living in the ruins of understanding. Neither is stated. Both are present. The gap does the work. The reader tilts.
+
+That is the whole thing.

@@ -12,31 +12,34 @@ tags:
 - python
 - free-threading
 - templates
-- jinja-alternative
-- python-3.14
-- nogil
-- template-engine
+- b-stack
 category: technology
-description: "How Kida achieves thread-safe template rendering with copy-on-write, immutable AST, and ContextVar — benchmark data and patterns for the free-threading ecosystem"
+description: "How Kida achieves thread-safe template rendering with copy-on-write config, immutable AST, and ContextVar — benchmark data and patterns for the free-threading ecosystem."
 params:
   author: kida
 ---
 
 # Kida — A Template Engine Built for Free-Threaded Python
 
-Template engines in Python are built around shared mutable state. Filters, tests, and globals live in dicts that get mutated when you call `add_filter()` or `add_global()`. The compiled template caches things. When you throw multiple threads at that — especially under free-threaded Python where the GIL no longer serializes access — you get races.
+Kida is a template engine built for a world where multiple threads may render at the same time.
 
-Kida is a Jinja-compatible template engine for Python 3.14t. If you know Jinja2, you know Kida's syntax. The difference is under the hood: Kida compiles templates to Python AST directly (no string generation), uses copy-on-write for configuration, and isolates per-render state in `ContextVar`.
+That matters because template engines carry more shared state than they first appear to: filters, globals, compiled templates, render context, caches. On free-threaded Python, those are all places a design can quietly fall apart.
+
+Jinja2's filter dict is a shared whiteboard. Every thread reads from it. When you call `add_filter()`, you pick up the marker and write on it while other threads may be reading the same surface. Under the GIL, threads take turns at the whiteboard. On Python 3.14t, they do not.
+
+Kida avoids that by copying shared configuration before mutation. The thread mid-render keeps reading the old board. The caller of `add_filter()` gets the fresh one. Nobody fights over the marker because nobody is using the same board at the same moment.
+
+That is copy-on-write. It is one of four patterns that make Kida safe under free-threaded Python and help explain why it is faster than Jinja2 on large templates.
 
 ---
 
 :::{tip} Series context
-This is **Part 2 of 6** in *Free-Threading in the Bengal Ecosystem*. Kida is the template layer — used by both [Bengal](/blog/posts/bengal-free-threading-architecture/) (SSG) and [Chirp](/blog/posts/chirp-free-threading-web-framework/) (web framework).
+**Part 2 of 6** — *Free-Threading in the Bengal Ecosystem*. Kida is the template layer used by both [Bengal](/blog/posts/bengal-free-threading-architecture/) (SSG) and [Chirp](/blog/posts/chirp-free-threading-web-framework/) (web framework).
 :::
 
 ---
 
-## Run it with free-threaded Python
+## Run it
 
 ```bash
 uv python install 3.14t
@@ -48,13 +51,11 @@ print(t.render(name='World'))
 "
 ```
 
-Kida declares itself GIL-independent via `_Py_mod_gil = 0` (PEP 703). All public APIs are thread-safe.
+Kida declares itself GIL-independent via `_Py_mod_gil = 0`. The useful reader takeaway is simpler: the public APIs are designed to stay correct when many threads render concurrently.
 
 ---
 
 ## Performance
-
-Kida's benchmark suite (`benchmarks/`) compares against Jinja2 across template complexity and concurrency levels.
 
 :::{list-table} Single-threaded rendering
 :header-rows: 1
@@ -83,30 +84,26 @@ Kida's benchmark suite (`benchmarks/`) compares against Jinja2 across template c
 * - Workers
   - Kida
   - Jinja2
-  - Advantage
 * - 1
   - 1.80 ms
   - 1.80 ms
-  - ~same
 * - 4
   - 1.62 ms
   - 1.90 ms
-  - 1.17x
 * - 8
   - 1.76 ms
   - 1.97 ms
-  - 1.12x
 :::
 
-The single-threaded advantage comes from AST-native compilation — Kida generates `ast.Module` directly, not source strings. The concurrent advantage is smaller because Jinja2 happens to be reasonably well-behaved under threading for read-only renders, but Kida's architecture means it *stays* safe when you mutate config.
+The single-threaded advantage comes from AST-native compilation: Kida generates `ast.Module` directly instead of generating source strings first. The concurrent table measures benign renders with no config mutations.
+
+That caveat matters. If you add a concurrent `add_filter()` call to the Jinja2 column, the question stops being "which one is faster?" and starts being "which one is still well-defined?"
 
 ---
 
-## Copy-on-write for filters, tests, and globals
+## Copy-on-write for config
 
-The classic mistake: mutating a shared dict when a thread calls `add_filter()`. Under free-threading, that's a data race.
-
-Kida uses **copy-on-write** instead. Every mutation creates a new dict and swaps it in:
+The first pattern is copy-on-write for shared configuration.
 
 ```python
 def add_filter(self, name: str, func: Callable[..., Any]) -> None:
@@ -115,32 +112,15 @@ def add_filter(self, name: str, func: Callable[..., Any]) -> None:
     self._filters = new_filters  # Atomic swap
 ```
 
-Same pattern for `add_test()`, `add_global()`, `update_filters()`, and `update_tests()`. No locks. A thread mid-render keeps a reference to the old dict; a thread that calls `add_filter()` gets the new one.
+The same principle applies to `add_test()`, `add_global()`, `update_filters()`, and `update_tests()`. The thread mid-render keeps reading the old board. The thread calling `add_filter()` gets the new one. Neither sees a torn state because they were never reading and writing the same object in place.
 
-:::{tab-set}
-:::{tab-item} Jinja2 (shared mutable dict)
-```python
-env.filters["my_filter"] = my_func
-```
-Direct dict mutation. Under free-threading, if another thread is iterating this dict during rendering, you get a race.
-:::
-:::{tab-item} Kida (copy-on-write)
-```python
-env.add_filter("my_filter", my_func)
-```
-Creates a new dict, copies all entries, adds the new one, swaps atomically. Readers see the old or the new — never a torn state.
-:::
-:::
-
-:::{tip} Pattern
-Copy-on-write scales with free-threading. The "cost" is an extra dict copy on config change — rare compared to render volume. The benefit is zero lock contention on the hot path.
-:::
+The cost is one extra copy per config change — rare compared to render volume. The benefit is that the hot path, every render, never touches a lock.
 
 ---
 
 ## Immutable AST nodes
 
-Kida compiles templates to a custom AST before emitting Python AST. Those nodes are frozen:
+The second pattern is immutability after compilation:
 
 ```python
 @dataclass(frozen=True, slots=True)
@@ -150,15 +130,17 @@ class Output(Node):
     escape: bool = True
 ```
 
-Immutable AST means immutable compiled templates. Once compiled, nothing changes. Multiple threads render the same template concurrently without touching shared mutable structure. This is also what enables Kida's fragment caching — frozen nodes can be stored and reused safely.
+Once the template is compiled, it becomes a fixed artifact. A hundred threads can hold the same compiled node, read it, and render from it without changing its shape. This is also what makes fragment caching safe: a frozen node can be reused by any thread that needs it because it was finished the moment it was created.
 
 ---
 
 ## ContextVar for per-render state
 
-Template engines need internal state during render: current template name, line number, include depth, cached blocks. The old pattern: inject `_template`, `_line`, `_include_depth` into the user's context dict. That pollutes the user namespace and risks key collisions.
+The third pattern is keeping render state out of user data.
 
-Kida uses `ContextVar` instead:
+Template engines accumulate internal state during a render: current template name, line number, include depth, block cache. Older designs often smuggle that into the user's context dict. It works, but it mixes engine state with application state.
+
+Kida keeps that state in its own place:
 
 ```python
 _render_context: ContextVar[RenderContext | None] = ContextVar(
@@ -166,17 +148,15 @@ _render_context: ContextVar[RenderContext | None] = ContextVar(
 )
 ```
 
-`RenderContext` holds template name, line, include depth, block cache, and template stack. Each render sets it at entry and clears it at exit. User context stays clean — no `_`-prefixed keys leaking into template variables.
-
-:::{tip} Pattern
-`ContextVar` is for "state that belongs to this logical task." It propagates to `asyncio.to_thread()` in Python 3.14, so async rendering works without special handling.
-:::
+`RenderContext` holds template name, line, include depth, block cache, and template stack. Each render installs it at entry and removes it at exit. The user's context dict stays exactly as they left it, with no `_template`, no `_line`, and no surprise entries. Because `ContextVar` propagates into `asyncio.to_thread()`, the state also follows the render into async contexts without extra plumbing.
 
 ---
 
-## StringBuilder for render throughput
+## StringBuilder for throughput
 
-Kida generates two render modes from one template: `render()` (single string) and `render_stream()` (generator). The fast path uses a list + `''.join()`:
+The fourth pattern is simpler: keep the hot path cheap.
+
+Kida generates two render modes from one template, `render()` and `render_stream()`. The fast path appends output pieces to a list and joins once at the end:
 
 ```python
 def render(ctx, _blocks=None):
@@ -187,60 +167,44 @@ def render(ctx, _blocks=None):
     return ''.join(buf)
 ```
 
-That's O(n) vs O(n²) for repeated string concatenation. Each `render()` call creates its own `buf` — local state only, no shared buffers.
+That is O(n) instead of O(n²) for repeated string concatenation. Each render call uses its own local buffer, with nothing shared between threads.
 
 ---
 
 ## Compute outside the lock
 
-The template LRU cache uses a lock for the dict, but the expensive part — compiling a template — happens *outside* the lock:
+The cache still uses a lock, but the expensive work happens outside it:
 
 ```python
-# Compute outside lock to avoid blocking other threads
-value = factory(key) if pass_key else factory()
+# Compile first, fully, at the workbench
+value = factory(key)
 
-# Store result
 with self._lock:
     if key in self._cache:
-        return self._cache[key]  # Another thread beat us
+        return self._cache[key]  # Someone filed it while we were working
     self._cache[key] = value
     return value
 ```
 
-If two threads miss the same key, both compile. The second one discards its result. The alternative — holding the lock during compilation — would serialize all cache misses.
-
-:::{tip} Pattern
-Minimize lock scope. Compute first, then lock only to store. Accept rare duplicate work for better throughput under contention.
-:::
-
----
-
-## Atomic bytecode cache writes
-
-The disk cache writes compiled bytecode. A partial write (crash mid-write) would corrupt the cache. Kida uses the atomic rename pattern:
-
-```python
-tmp_path = path.with_suffix(".tmp")
-with open(tmp_path, "wb") as f:
-    marshal.dump(code, f)
-tmp_path.rename(path)  # Atomic on POSIX
-```
-
-Write to temp, then rename. Readers never see a half-written file. No locks needed for file-level safety.
+Acquire the lock only long enough to store the finished value. If someone else stored the same template while we were compiling, discard ours and return theirs. That duplicated work is acceptable. Putting compilation inside the lock would turn the cache into a bottleneck.
 
 ---
 
 ## What this means in practice
 
-On free-threaded Python 3.14t, multiple threads render Kida templates concurrently without GIL contention. The architecture — copy-on-write config, immutable AST, ContextVar isolation, compute-outside-lock caching — pays off when threads run in parallel. But even on GIL builds, these patterns eliminate shared mutable state bugs that would otherwise surface as subtle, hard-to-reproduce issues.
+On free-threaded Python 3.14t, multiple threads can render Kida templates concurrently without leaning on the GIL for safety. Each of the four patterns eliminates a different hazard: in-place shared config mutation, mutable compiled structures, render-state leakage, and lock-heavy cache work.
 
-Kida powers templates in both [Bengal](/blog/posts/bengal-free-threading-architecture/) (static site generation) and [Chirp](/blog/posts/chirp-free-threading-web-framework/) (web serving). It's the rendering layer in a stack built for Python's free-threaded future.
+On GIL builds, the same patterns still eliminate bugs — the races just don't manifest until the GIL goes away. The code is correct in both worlds. It just goes faster in one of them.
 
 ---
 
 ## Further reading
 
-- [Python experimental support for free threading](https://docs.python.org/3/howto/free-threading-python.html)
-- [Kida documentation](https://lbliii.github.io/kida/)
-- [Kida source](https://github.com/lbliii/kida)
+- [Static Analysis for Templates](/blog/posts/kida-static-analysis-templates/) — what Kida can tell you about a template before you render it, and how Bengal uses it for incremental builds
+- [Kida documentation](https://lbliii.github.io/kida/) — full API reference
 - **Next in series:** [Patitas — A Markdown Parser Built for Parallel Parsing](/blog/posts/patitas-free-threading-markdown-parser/)
+
+## Related
+
+- [Kida vs Jinja2](/blog/posts/kida-vs-jinja2/) — when to choose each template engine
+- [The Python Free-Threading Ecosystem in 2026](/blog/posts/python-free-threading-ecosystem-2026/) — who's ready for NoGIL
