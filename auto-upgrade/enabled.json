@@ -1,0 +1,15 @@
+{
+  "_comment": "GLOBAL kill switch for the auto-upgrade workflows. Lives in the public repo lbliii/lbliii at auto-upgrade/enabled.json. Fail-closed: if unreadable, or enabled is not true, every repo stands down. 'live' gates all writes (push/PR/issue). A repos entry can disable or de-live one repo.",
+  "enabled": true,
+  "live": false,
+  "repos": {
+    "furatena": {
+      "enabled": true,
+      "live": true
+    },
+    "sunwell": {
+      "enabled": true,
+      "live": true
+    }
+  }
+}
