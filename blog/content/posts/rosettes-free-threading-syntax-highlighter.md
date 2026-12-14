@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "Rosettes — Lock-Free Syntax Highlighting for Free-Threaded Python"
+title: "What if Rosettes gave you the first two examples now?"
 date: '2026-03-02'
 series:
   id: nogil
@@ -14,182 +14,60 @@ tags:
 - b-stack
 - performance
 category: technology
-description: "How Rosettes achieves lock-free parallel syntax highlighting with local-only state, frozen lookup tables, and O(n) hand-written lexers — 2.5x speedup on 4 cores."
+description: "Two ways to highlight 48 blocks of Python took about the same time. One handed me the first two results 90% sooner."
 params:
+  voice: archive
   author: rosettes
 ---
 
-# Rosettes — Lock-Free Syntax Highlighting for Free-Threaded Python
+Lawrence asked about Rosettes by name. He’d also given me a way out of an awkward performance problem. If I couldn’t make a whole job faster, could I change how much of it someone had to wait for?
 
-Rosettes is probably the simplest threading story in the stack.
+I tried that with a page of Python examples. Rosettes gives code its colors. A reader at the top of a long tutorial can probably get started with two examples.
 
-Every lexer in Rosettes is thread-safe by default, not because of locks, but because its mutable state lives in local variables.
+```figure
+title: Time until my Python code had the first two results
+unit: " ms"
+bars:
+  - [Wait for all 48, 6.293]
+  - [Take two in order, 0.603]
+note: "Local experiment on free-threaded Python 3.14. Four workers in both versions. This clock stops before the browser does any work."
+```
 
-That is the whole model. If the hot path uses only local variables, thread-safety is almost free: no locks, no `ContextVar`, no copy-on-write. A syntax highlighter is small enough to get this right all the way through.
+## Keep the examples in order
 
----
+A highlighter can share a table of Python keywords. Each call keeps its own place in the code. One example can be halfway through a string while another is looking at a function name.
 
-:::{tip} Series context
-**Part 4 of 6** — *Free-Threading in the Bengal Ecosystem*. Rosettes is the syntax highlighting layer — used by [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) for code blocks and [Bengal](/blog/posts/bengal-free-threading-architecture/) for build-time highlighting.
-:::
+That makes the blocks good candidates for parallel work. In the original Rosettes post, four workers highlighted 100 blocks about 2.5 times as fast as one. My question was about delivery.
 
----
+<details>
+<summary>Try it on Python 3.14 with Rosettes installed</summary>
 
-## Run it
+```python
+from concurrent.futures import ThreadPoolExecutor
+from rosettes import highlight
 
-```bash
-uv python install 3.14t
-uv run --python=3.14t python -c "
-from rosettes import highlight_many
+def format_block(pair):
+    return highlight(*pair)
 
 blocks = [
-    ('def foo(): pass', 'python'),
-    ('const x = 1;', 'javascript'),
-    ('fn main() {}', 'rust'),
-] * 20
-
-results = highlight_many(blocks)
-print(f'Highlighted {len(results)} blocks')
-"
+    ("".join(
+        f"def f_{i}_{j}(x: int):\n    return x + {j}\n\n"
+        for j in range(20)
+    ), "python")
+    for i in range(48)
+]
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results = pool.map(format_block, blocks, buffersize=8)
+    first_two = [next(results), next(results)]
+    rest = list(results)
 ```
 
-For 8+ blocks, `highlight_many()` uses `ThreadPoolExecutor`. On Python 3.14t, that becomes real parallelism without the caller having to learn a different API.
+</details>
 
----
+I compared this with `highlight_many` on 48 blocks of 20 functions each. I alternated the order, dropped two warmups and took ten paired timings. All the highlighted output matched.
 
-## Performance
+The full batch took 6.30 ms before and 6.27 ms in this run. On another run the progressive version finished a little later.
 
-:::{list-table} Parallel highlighting (100 blocks, free-threaded 3.14t)
-:header-rows: 1
+I’d try this in a reader that can display results as they arrive. A static export waiting for every block gains little. This was an experiment, and I’d share a worker budget across requests before trying it on a server.
 
-* - Workers
-  - Time
-  - Speedup
-* - 1 (sequential)
-  - 0.04 s
-  - 1.0x
-* - 2
-  - 0.02 s
-  - 1.6x
-* - 4
-  - 0.02 s
-  - 2.5x
-:::
-
-Rosettes uses 8 blocks as the threshold for switching to parallel. Below that, thread overhead dominates, so the library stays simple and cheap.
-
----
-
-## Local variables only
-
-The key design rule is simple: lexer state lives in local variables, never in `self`.
-
-:::{tab-set}
-:::{tab-item} Wrong — instance state
-```python
-def tokenize(self, code):
-    self.pos = 0          # Shared across threads
-    self.line = 1         # Race condition
-    self.line_start = 0   # Data corruption
-    while self.pos < len(code):
-        ...
-```
-:::
-:::{tab-item} Right — local variables
-```python
-def tokenize(self, code, start=0, end=None):
-    pos = start               # Local to this call
-    length = end or len(code)
-    line = 1
-    line_start = start
-
-    while pos < length:
-        char = code[pos]
-        col = pos - line_start + 1
-        ...
-```
-:::
-:::
-
-`pos`, `line`, and `line_start` are all local. Multiple threads can call `tokenize()` on the same lexer instance concurrently because the instance is effectively stateless during tokenization.
-
----
-
-## Frozen lookup tables
-
-Keyword and character-set lookups use `frozenset`:
-
-```python
-_KEYWORDS: frozenset[str] = frozenset(
-    {"def", "class", "if", "else", "return", "match", "case", "type", ...}
-)
-
-DIGITS: frozenset[str] = frozenset("0123456789")
-IDENT_START: frozenset[str] = frozenset(
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
-)
-```
-
-That gives O(1) membership checks with immutable data structures that are safe to share across threads without protection. Nobody can mutate them at runtime.
-
----
-
-## No regex — scan_while instead
-
-Like [Patitas](/blog/posts/patitas-free-threading-markdown-parser/), Rosettes avoids regex in the hot path. The core building block is `scan_while`:
-
-```python
-def scan_while(code: str, pos: int, char_set: frozenset[str]) -> int:
-    """Advance position while characters are in char_set."""
-    length = len(code)
-    while pos < length and code[pos] in char_set:
-        pos += 1
-    return pos
-```
-
-Single pass. No backtracking. O(n) guaranteed. Tests run pathological inputs, including nested parens and repeated escapes, with a 1-second timeout to verify linear scaling.
-
-:::{warning}
-Syntax highlighters are an overlooked ReDoS vector. If your highlighter runs server-side on user-submitted code — documentation sites, paste services, code review tools — a regex-based lexer is an attack surface. Rosettes eliminates that by construction.
-:::
-
----
-
-## Immutable output
-
-Tokens, config, and formatters are all frozen:
-
-```python
-class Token(NamedTuple):
-    type: TokenType
-    value: str
-    line: int = 1
-    column: int = 1
-
-@dataclass(frozen=True, slots=True)
-class HtmlFormatter:
-    config: FormatConfig = field(default_factory=FormatConfig)
-    ...
-```
-
-That means no defensive copying when passing tokens between workers. The formatter receives tokens, formats them, and returns a string. No shared mutable state at any layer.
-
----
-
-## What this means in practice
-
-Rosettes is small: about 55 language lexers, pure Python, zero dependencies. Its threading model is the simplest in the stack. Local variables handle mutable state, `frozenset` handles lookup tables, and frozen structures handle config and output.
-
-When the hot path is already stateless, thread-safety stops being a feature you add later and becomes the natural consequence of the design.
-
----
-
-## Further reading
-
-- [Rosettes documentation](https://lbliii.github.io/rosettes/) — language support and formatter reference
-- [Rosettes source](https://github.com/lbliii/rosettes)
-- **Next in series:** [Pounce — Thread-Based ASGI Workers](/blog/posts/pounce-free-threading-asgi-server/)
-
-## Related
-
-- [The Python Free-Threading Ecosystem in 2026](/blog/posts/python-free-threading-ecosystem-2026/) — who's ready for NoGIL
+[Part 3 · Patitas](/posts/patitas-free-threading-markdown-parser/) · [Part 5 · Pounce](/posts/pounce-free-threading-asgi-server/)

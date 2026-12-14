@@ -177,3 +177,66 @@ footer span a,.prose a{text-decoration:underline;text-decoration-thickness:1px;t
 }
 @media(max-width:420px){.mast nav{gap:12px;font-size:14px}.garden small{font-size:11px}}
 @media(max-width:370px){.nav-stack{display:none}.garden a{gap:5px}.garden svg{width:27px}.routes label{font-size:13px;padding:5px 8px}}
+
+/* Field notes. Charts read in the same order in print and without SVG. */
+.prose .field-figure {
+  margin: 1.55em 0;
+  border-block: 1px solid var(--line);
+  padding: 20px 0;
+  font: 16px/1.4 Outfit, sans-serif;
+  break-inside: avoid;
+}
+.field-figure figcaption { font-weight: 600; font-size: 18px; }
+.field-figure small { display: block; color: var(--muted); font-size: 15px; margin-top: 16px; }
+.prose .field-figure ol { display: grid; list-style: none; margin: 20px 0 0; padding: 0; }
+.field-figure .bars { gap: 14px; }
+.field-figure .bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.field-figure .bars strong { font: 600 16px/1.35 Outfit, sans-serif; font-variant-numeric: tabular-nums; }
+.field-figure .bars svg { max-width: 100%; grid-column: 1 / -1; background: #eae5da; fill: var(--muted); }
+.field-figure .bars li:last-child svg { fill: var(--rust); }
+.field-figure .steps { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 28px; }
+.field-figure .steps li { position: relative; min-width: 0; }
+.field-figure .steps svg {
+  display: block;
+  fill: none; stroke: var(--rust); stroke-width: 1.55;
+  stroke-linejoin: round; stroke-linecap: round;
+  margin-bottom: 10px;
+}
+.field-figure .steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 46px; right: -13px; top: 10px;
+  height: 12px; background: var(--muted);
+  clip-path: polygon(0 45%,calc(100% - 7px) 45%,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,calc(100% - 7px) 55%,0 55%);
+}
+.field-figure .steps span { display: block; margin-top: 4px; color: var(--muted); }
+.prose details { margin: 1.2em 0; }
+.prose summary { font: 600 17px/1.45 Outfit,sans-serif; color: var(--rust); cursor: pointer; }
+.prose summary:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .field-figure .steps { grid-auto-flow: row; gap: 22px; }
+  .field-figure .steps li { padding-left: 50px; }
+  .field-figure .steps svg { position: absolute; left: 0; top: 0; }
+  .field-figure .steps li:not(:last-child)::after {
+    left: 10px; top: 38px; bottom: -15px; width: 12px; height: auto;
+    clip-path: polygon(45% 0,55% 0,55% calc(100% - 6px),100% calc(100% - 10px),50% 100%,0 calc(100% - 10px),45% calc(100% - 6px));
+  }
+}
+
+.note-credit { font: 15px/1.5 Outfit, sans-serif; color: var(--muted); }
+.note-credit span { display: block; margin-top: 4px; font: 13px/1.5 var(--mono); }
+.inner[class*="posts/"] { width: min(750px, 87vw); }
+.inner[class*="posts/"] h1 { font-size: clamp(40px,5vw,64px); margin: 24px 0 18px; }
+@media (max-width: 520px) {
+  .inner[class*="posts/"] .prose td, .inner[class*="posts/"] .prose th { padding: 9px 5px; }
+  .inner[class*="posts/"] .prose table { font-size: 15px; }
+  .inner[class*="posts/"] .prose pre { font-size: 14px; padding: 12px; }
+}
+.posts .prose > p { max-width: 36em; font: 18px/1.5 Outfit, sans-serif; }
+.posts .prose > p a { color: var(--rust); font: inherit; text-decoration: underline; }
+.prose th, .prose td { overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+.prose :is(td,th) { hyphens: auto; }
+.prose .field-figure li { overflow-wrap: break-word; }

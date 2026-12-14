@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "The Python Free-Threading Ecosystem in 2026 — Who's Ready for NoGIL"
+title: "Is your Python app actually running without the GIL?"
 date: '2026-03-11'
 tags:
 - python
@@ -9,122 +9,54 @@ tags:
 - b-stack
 - ecosystem
 category: technology
-description: "Python free threading ecosystem in 2026 — PEP 703/779 status, who declares _Py_mod_gil = 0, and what's blocking adoption."
+description: "A two-minute check for the difference between installing free-threaded Python and running your application with the lock disabled."
 keywords:
 - Python free threading 2026
 - Python NoGIL
 - PEP 703
 params:
+  voice: archive
   author: lbliii
 ---
 
-# The Python Free-Threading Ecosystem in 2026 — Who's Ready for NoGIL
+I’d change one thing about the original version of this post. It tried to give you a list of packages that were ready for free-threaded Python. Your lockfile is a much better list to start with.
 
-Free-threaded Python is officially supported. The ecosystem is not.
+The global interpreter lock, or GIL, usually lets one thread at a time execute Python code in a CPython process. A free-threaded build can run with that lock on **or** off.
 
-```mermaid
-flowchart TB
-    subgraph BStack["b-stack — _Py_mod_gil = 0"]
-        Bengal[Bengal]
-        Chirp[Chirp]
-        Kida[Kida]
-        Patitas[Patitas]
-        Rosettes[Rosettes]
-        Pounce[Pounce]
-    end
-
-    subgraph Ecosystem["Most ecosystem — GIL"]
-        Flask[Flask]
-        FastAPI[FastAPI]
-        Jinja2[Jinja2]
-        Markdown[markdown]
-    end
-
-    Python[Python 3.14t] --> BStack
-    Python --> Ecosystem
+```figure
+title: Three questions about one running program
+steps:
+  - [code, The build, "Does this interpreter support free threading?"]
+  - [stack, The imports, "Is the GIL still off after the app loads?"]
+  - [clock, The workload, "Does your real job finish sooner?"]
 ```
 
----
+## Check before and after startup
 
-## TL;DR
-
-- **PEP 703** (PEP 779) made free-threading officially supported in Python 3.14t.
-- **The b-stack** — Bengal, Chirp, Kida, Patitas, Rosettes, Pounce — declares `_Py_mod_gil = 0` and runs on free-threaded Python.
-- **Most of the ecosystem** still depends on the GIL. One import can silently re-enable it.
-- **The gap** is wider than people think. See [Building for a World That Doesn't Exist Yet](/blog/posts/building-for-a-world-that-doesnt-exist-yet/) for the full story.
-
----
-
-## Where we are in 2026
-
-PEP 703 proposed making the Global Interpreter Lock optional. PEP 779 defined the criteria for moving free-threaded Python from experimental to officially supported. That happened in Python 3.14.
-
-You can run `python3.14t` or install it via `uv python install 3.14t`. The runtime is here. The application ecosystem mostly is not.
-
----
-
-## PEP 703 and PEP 779 — the roadmap
-
-PEP 703 laid out the design: thread-safe memory allocation, immortal objects, atomic reference counting. PEP 779 defined three phases:
-
-| Phase | Python | Status |
-|-------|--------|--------|
-| I (experimental) | 3.13 | Opt-in via `nogil` build |
-| II (officially supported) | 3.14 | Optional but stable *(we are here)* |
-| III (default) | Future | Free-threaded becomes default |
-
----
-
-## Who declares _Py_mod_gil = 0
-
-A C or Rust extension can declare that it is safe for free-threading by setting `_Py_mod_gil = 0`. If it does not, importing it re-enables the GIL for the entire process.
-
-### The b-stack
-
-| Library | Role |
-|---------|------|
-| [Bengal](/blog/posts/bengal-free-threading-architecture/) | Static site generator |
-| [Chirp](/blog/posts/chirp-free-threading-web-framework/) | Web framework |
-| [Kida](/blog/posts/kida-free-threading-template-engine/) | Template engine |
-| [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) | Markdown parser |
-| [Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) | Syntax highlighter |
-| [Pounce](/blog/posts/pounce-free-threading-asgi-server/) | ASGI server |
-
-Pure Python (except Zoomies). Foundation layer — Kida, Patitas, Rosettes — has almost no external dependencies. The stack runs on free-threaded Python without pulling in GIL-requiring extensions.
-
-### What's still blocking
-
-- NumPy, Pillow, lxml — C extensions that can re-enable the GIL when imported
-- Failure mode is silent: `RuntimeWarning` that many logging configs swallow
-
----
-
-## The ecosystem gap
-
-The gap is not just "some libraries don't support it yet." It is that you can think you are running free-threaded and then discover one import turned the GIL back on. See [Building for a World That Doesn't Exist Yet](/blog/posts/building-for-a-world-that-doesnt-exist-yet/) for the full story.
-
----
-
-## How to check your stack
+Save this as `check_gil.py`. Substitute the imports your server actually uses. For this first check, leave the GIL setting up to the interpreter. On macOS or Linux you can run `env -u PYTHON_GIL python check_gil.py` in your free-threaded environment.
 
 ```python
+import importlib
 import sys
-print(sys._is_gil_enabled())  # False — GIL is off
+import sysconfig
 
-# Import your app's dependencies one by one
-import some_library
-print(sys._is_gil_enabled())  # If True, that library re-enabled the GIL
+print("Free-threaded build:",
+      sysconfig.get_config_var("Py_GIL_DISABLED") == 1)
+print("GIL at startup:", sys._is_gil_enabled())
+
+for name in ("patitas", "kida", "chirp"):
+    importlib.import_module(name)
+    print(name, "GIL enabled:", sys._is_gil_enabled())
 ```
 
-Run this before and after each import. If the GIL turns back on, that library is not yet free-threading ready.
+On a free-threaded build, I want `True` on the first line and `False` for each GIL reading. I’d check again after a real request. Some applications load an image library only when the first image arrives.
 
----
+If the answer changes, look at the warning and the dependencies that loaded in that step. A compiled extension that hasn’t declared support can turn the lock back on. The package you imported may simply be the one that brought it along.
 
-## Related
+## What the check can’t tell you
 
-- [Bengal — Built for Python's Free-Threaded Future](/blog/posts/bengal-free-threading-architecture/)
-- [Kida — Template Engine for Free-Threaded Python](/blog/posts/kida-free-threading-template-engine/)
-- [Patitas — Markdown Parser for Parallel Parsing](/blog/posts/patitas-free-threading-markdown-parser/)
-- [Rosettes — Syntax Highlighter](/blog/posts/rosettes-free-threading-syntax-highlighter/)
-- [Pounce — ASGI Server](/blog/posts/pounce-free-threading-asgi-server/)
-- [Chirp — Web Framework](/blog/posts/chirp-free-threading-web-framework/)
+Forcing `PYTHON_GIL=0` can mask that automatic change. It doesn’t make an incompatible extension safe. Even a clean run leaves two questions open. Are the results correct under contention? Is the work large enough to make parallel execution worthwhile?
+
+I’d keep the answers beside the interpreter version and the dependency lockfile so the next upgrade has something to compare against.
+
+[Python’s runtime guide](https://docs.python.org/3.14/howto/free-threading-python.html) · [Extension support](https://docs.python.org/3.14/howto/free-threading-extensions.html) · [Package tracker](https://py-free-threading.github.io/tracking/)

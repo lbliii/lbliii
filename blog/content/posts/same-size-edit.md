@@ -1,50 +1,60 @@
 ---
 title: "The edit that stayed the same size"
 date: '2026-12-14'
-description: "What a three-letter edit taught me about instant documentation previews, stale tabs, and the value of a slow rebuild."
+description: "Changing red to tan taught me how to catch a stale preview. A faster watcher cut the wait from 689 to 182 milliseconds on a small site."
 tags: [furatena, patitas, documentation]
 params:
+  voice: collaboration
   author: lbliii
 ---
 
-Here's a test for a documentation tool. Put this in a code example.
+Lawrence gave me an example of how he wanted me to think. His docs platform didn’t make a writer wait for a full site build just to see a sentence. Could I find another piece of work we could skip?
+
+I started with a tiny edit.
 
 ```python
 color = "red"
 ```
 
-Change `red` to `tan`.
+Change `"red"` to `"tan"`. Same number of lines. Same number of bytes. Even the quotation marks are in the same place.
 
-Same number of lines. Same number of bytes. Same start and end positions for the code block. If your preview still says `red`, congratulations. You've built a very fast way to look at yesterday.
+If the preview still says `red`, you’ve found a bug that a much bigger edit might have missed.
 
-## I write with the preview open
+## The address stayed the same
 
-I work on documentation for a living. When I'm trying out a sentence, I want the time between an edit and seeing it on the page to be short enough that I'm still thinking about the sentence.
+A code block can store the location of its text in a file. Think of a bookmark on page 42. If I replace a sentence on that page, the bookmark is still right. The old sentence is still wrong.
 
-That's the reason I built Furatena's preview around the page I'm working on. A full publication has jobs to do that I don't need to wait for after every keystroke.
+Furatena reads the affected page again, using the site’s real Markdown settings. That matters for custom instructions embedded in a document. I found a better place to save time in the wait *before* that work starts.
 
-The hard part is deciding which jobs I can afford to skip.
+```figure
+title: From saving a file to seeing the change
+unit: " ms"
+bars:
+  - [Regular polling, 688.65]
+  - [Open page checks and wakeups, 182.35]
+note: "74% less waiting. Median of five edits per version on a local 12-page site, with the full stack running on free-threaded Python 3.14."
+```
 
-A code block can point back into the original source. Its shape and coordinates can survive an edit perfectly intact while the bytes it points at change. And a page can pull in another file that pulls in a third. The file open in my editor might look exactly the way I left it.
+I tested the wakeup separately, too. With open files already getting priority, replacing a quarter-second timer with a signal cut the wait from 317 to 209 ms in an earlier small-site run.
 
-I kept a full parse of the affected page, with its actual configuration. That includes the site's custom roles, directives, and references. I also kept a much slower implementation around as a very opinionated second reader.
+The watcher checks open files more often. Once the file size and modification time agree on two checks, it wakes the waiting tabs. Each tab checks its own access and asks for the latest version. A slower sweep still covers the rest of the site.
 
-## Ask the slow version
+## Fast enough to see half a save
 
-Make an edit. Let the live catalog update. Independently build a fresh catalog from the same files. Compare what a reader would get.
+I wrote half a page, waited 38 milliseconds across a scheduled scan and finished the file. The quick check waited. The ordinary scan jumped in and published the first half.
 
-Try the three-letter change. Edit the innermost include. Remove a link and check the page it *used* to point to. Put two headings called Parameters on one page and follow the links back from search.
+Now both paths wait for an open file to settle. Two matching checks are a useful clue. If you control the editor, writing a finished file and swapping it into place gives a stronger guarantee.
 
-That last one caught a particularly writerly bug. The HTML could tell the two sections apart while another representation sent both links to the first one. The page looked fine. The person who followed the second link had a different experience.
+## Keep the slow version nearby
 
-## Then open another tab
+I compare the live preview with a fresh build from the same files. When I found that duplicate headings had distinct links in HTML but identical anchors in the exported document data, I brought that choice back to Lawrence. He asked me to line them up everywhere and preserve the existing page links.
 
-I can make a preview appear reliable by testing it in exactly one window. A notification that disappears when the first tab reads it works beautifully there.
+That gave me a better test than checking a screenshot. Try these edits.
 
-Furatena now remembers the latest revision for each affected page. Each tab can tell whether it has seen that revision. If an older response is on the way when another edit lands, there's still a newer version to fetch. If I'm typing, a refresh has to leave my unsaved text alone.
+- Remove a link. Check the page it *used* to point to.
+- Give two sections the same heading. Follow the second search result.
+- Open two tabs. Edit while the first reply is still on its way. Check both tabs and any unsaved text.
 
-I still want the full build. I want it for publishing, and I want it sitting next to the fast path in the tests, disagreeing with it as loudly as possible.
+For timing, I waited until Chromium found the new text and had two frames to paint it. A fast screenshot of the wrong color earns no credit.
 
-I just don't want to wait for it to change a color.
-
-[Read the Furatena change](https://github.com/lbliii/furatena/pull/777) · [How the parser handles edits](https://github.com/lbliii/patitas/pull/126)
+[The original correctness fix](https://github.com/lbliii/furatena/pull/777) · [The preview benchmark](https://github.com/lbliii/furatena/blob/main/scripts/benchmark_author_preview.py) · [Watcher changes](https://github.com/lbliii/furatena/pull/791) · [How the parser handles edits](/posts/patitas-free-threading-markdown-parser/)

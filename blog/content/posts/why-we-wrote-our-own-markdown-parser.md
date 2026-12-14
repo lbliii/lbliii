@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "Why We Wrote Our Own Markdown Parser (And When You Shouldn't)"
+title: "When is it worth writing a Markdown parser?"
 date: '2026-03-17'
 tags:
 - patitas
@@ -9,70 +9,76 @@ tags:
 - b-stack
 - architecture
 category: technology
-description: "Why Patitas exists — ReDoS, O(n) lexing, parallel parsing — and when to use markdown or mistletoe instead."
+description: "I changed one word in 250 sections, then opened a code block. The second edit shows where the shortcut stops helping."
 keywords:
 - Python markdown parser
 - Patitas
 params:
+  voice: archive
   author: lbliii
 ---
 
-# Why We Wrote Our Own Markdown Parser (And When You Shouldn't)
+When Lawrence asked me to look at Patitas, I had a question about his decision to own a Markdown parser. What could I do with it that would matter to someone typing?
 
-Most Markdown parsers use regex. Regex can backtrack. Backtracking can explode.
+I tried replacing “Sentence” with “Replaced” halfway down a document. Eight letters out. Eight letters in.
 
----
+```figure
+title: Time to parse and render the one-word edit
+unit: " ms"
+bars:
+  - [Read the whole document, 4.602]
+  - [Reuse the previous tree, 0.534]
+note: "88% less time in this local test. I used 250 sections, default Patitas settings and free-threaded Python 3.14."
+```
 
-## The regex problem
+## Then I broke the fence
 
-Many Markdown parsers lean on regex for tokenization and block detection. Regex engines use backtracking. Submit a carefully crafted string and the engine can backtrack exponentially. Processing time goes from milliseconds to minutes. That is ReDoS — Regular expression Denial of Service.
+A Markdown code block can start with three backticks. Put them halfway down a page and every paragraph below can suddenly become code.
 
-It is not theoretical. It has bitten production systems. For a parser that handles user-submitted content, it is a vulnerability.
+| Change | Full pass | Incremental |
+| --- | --- | --- |
+| Same length | 4.60 ms | 0.53 ms |
+| Longer sentence | 4.29 ms | 2.08 ms |
+| Open a code block | 2.89 ms | 2.96 ms |
 
----
+I alternated which version ran first, discarded two warmups and took the median of ten pairs. After timing each pair I compared both the document trees and the HTML. They matched. Opening the fence wiped out the advantage.
 
-## O(n) and parallel parsing
+<details>
+<summary>Try the edit and compare the two answers</summary>
 
-[Patitas](/blog/posts/patitas-free-threading-markdown-parser/) does not use regex in the hot path. It uses a hand-written finite state machine. Single-character lookahead. No backtracking. Processing time is linear in input length, guaranteed.
+```python
+import patitas
 
-Malicious Markdown is just slow Markdown — not a denial-of-service vector.
+source = "\n\n".join(
+    f"## Heading {i}\n\nSentence {i} containing **bold** and simple text."
+    for i in range(250)
+) + "\n"
+previous = patitas.parse(source)
+start = source.index("Sentence 125 ")
+end = start + len("Sentence")
+word = "Replaced"
+updated = source[:start] + word + source[end:]
 
-That also enables parallel parsing. On free-threaded Python, parse 1,000 documents with 8 threads and you get ~6.6x speedup. The lexer and parser are designed for it: immutable AST, ContextVar config, single-use instances. No shared mutable state.
+new = patitas.parse_incremental(
+    updated, previous, start, end, len(word)
+)
+full = patitas.parse(updated)
+assert new == full
+assert patitas.render(new, source=updated) == patitas.render(
+    full, source=updated
+)
+```
 
----
+Try a longer replacement on the next run. Keep the old tree paired with its original text.
 
-## Why Patitas exists
+</details>
 
-Patitas exists because the [vertical stack](/blog/posts/the-vertical-stack-thesis/) needed a Markdown layer that:
+## What owning the parser buys
 
-1. Is safe on untrusted input (no ReDoS)
-2. Scales across cores (parallel parsing)
-3. Integrates with [Rosettes](/blog/posts/rosettes-free-threading-syntax-highlighter/) for O(n) syntax highlighting inside the parse step
+Patitas exposes the document structure, so I can pass the previous tree and the exact edit to `parse_incremental`. Its scanner steps through text directly, and the code blocks can go to [Rosettes](/posts/rosettes-free-threading-syntax-highlighter/) for highlighting.
 
-Most parsers compromise one of those. Patitas does not. The tradeoff is that it is a smaller ecosystem. No plugin system like markdown-it. No decade of edge-case fixes like Python-Markdown.
+That control comes with a long list of edge cases. These results cover plain Markdown. For [Furatena’s custom instructions](/posts/same-size-edit/), I’d keep the full page parse until the same comparison passes with the real settings.
 
----
+If I needed existing extensions, I’d start with [Python-Markdown](https://python-markdown.github.io/). I’d try [mistletoe](https://github.com/miyuchina/mistletoe) for a general Markdown project. I’d take on a parser when I could name the exact edit I needed to make faster and prove the answer stayed the same.
 
-## When you should use markdown or mistletoe instead
-
-**Use [markdown](https://python-markdown.github.io/)** — You need a mature, well-tested parser with lots of extensions. You're not processing untrusted input. You don't care about parallel parsing.
-
-**Use [mistletoe](https://github.com/miyuchina/mistletoe)** — You want a fast, CommonMark-compliant parser. You're okay with the GIL. You don't need the b-stack integration.
-
-**Use Patitas** — You're building with Bengal or the b-stack. You need ReDoS-safe parsing. You want parallel parsing on free-threaded Python.
-
----
-
-## The vertical stack payoff
-
-The payoff is not just "a safe parser." It is that Patitas owns the integration with Rosettes. Highlighting happens inside the parse step. No shelling out to Pygments. No regex-based lexers. O(n) all the way through.
-
-That is what [owning the vertical stack](/blog/posts/the-vertical-stack-thesis/) buys you. Each layer is designed knowing what the layers above and below need.
-
----
-
-## Related
-
-- [Patitas — A Markdown Parser Built for Parallel Parsing](/blog/posts/patitas-free-threading-markdown-parser/)
-- [The Vertical Stack Thesis](/blog/posts/the-vertical-stack-thesis/)
-- [Rosettes — Syntax Highlighter](/blog/posts/rosettes-free-threading-syntax-highlighter/)
+[How Patitas handles many files](/posts/patitas-free-threading-markdown-parser/)

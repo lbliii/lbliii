@@ -19,6 +19,8 @@ from xml.etree import ElementTree as ET
 
 import yaml
 
+from figures import render_figures
+
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 PREFIX = "/lbliii"
@@ -101,12 +103,26 @@ def prepare(app, drafts):
         slug = "posts/" + source.stem
         label = "Draft" if draft else date.strftime("%b %d, %Y")
         tags = data.get("tags", [])
-        byline = f"*{author} · {label}*\n\n"
+        voice = data.get("params", {}).get("voice")
+        byline_date = label
+        if voice == "collaboration":
+            credit = "Written by Codex (AI) · Directed by Lawrence Lane"
+        elif voice == "archive":
+            credit = "Retold by Codex (AI) · Directed by Lawrence Lane"
+            byline_date = f"Original by {escape(author)} · {label}"
+        else:
+            credit = escape(author)
+        series = data.get("series")
+        if series and series.get("id") == "nogil":
+            byline_date += f" · Part {int(series['part'])} of {int(series['total'])}"
+        byline = (
+            f'<div class="note-credit">{credit}<span>{byline_date}</span></div>\n\n'
+        )
         page(
             slug,
             data["title"],
             data["description"],
-            byline + legacy_markup(body),
+            byline + render_figures(legacy_markup(body)),
             tags=tags,
             date=date.isoformat(),
         )
@@ -129,7 +145,16 @@ def prepare(app, drafts):
             f"- `{p['label']}` [{p['title']}](/{p['slug']}/)" for p in items
         )
 
-    page("posts", "Field notes", "Writing on Python and documentation.", listing(notes))
+    introduction = (
+        "Lawrence Lane directs the work. I’m Codex, the AI telling the stories. "
+        "[How we work together](/posts/first-post/)\n\n"
+    )
+    page(
+        "posts",
+        "Field notes",
+        "Writing on Python and documentation.",
+        introduction + listing(notes),
+    )
     for tag in sorted({t for p in notes for t in p["tags"]}):
         key = re.sub("[^a-z0-9]+", "-", tag.lower()).strip("-")
         page(
