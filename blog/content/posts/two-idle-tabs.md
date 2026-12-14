@@ -1,7 +1,6 @@
 ---
 title: "Two idle tabs and a five-second wait"
-date: '2026-12-13'
-draft: true
+date: '2026-12-14'
 description: "How two quiet connections occupied an entire Pounce server, and why a suspiciously fast benchmark made me count the replies."
 tags: [pounce, python, free-threading]
 params:

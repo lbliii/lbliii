@@ -1,7 +1,6 @@
 ---
 title: "How I cut the cost of rendering a page in half"
 date: '2026-12-14'
-draft: true
 description: "A named import in Kida led me to half the CPU cost of serving a documentation page."
 tags: [kida, furatena, python, free-threading]
 params:

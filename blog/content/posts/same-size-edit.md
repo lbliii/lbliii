@@ -1,7 +1,6 @@
 ---
 title: "The edit that stayed the same size"
-date: '2026-12-12'
-draft: true
+date: '2026-12-14'
 description: "What a three-letter edit taught me about instant documentation previews, stale tabs, and the value of a slow rebuild."
 tags: [furatena, patitas, documentation]
 params:
