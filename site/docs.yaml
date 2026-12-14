@@ -1,0 +1,7 @@
+site:
+  name: Lawrence Lane
+  tagline: Technical writer and documentation engineer
+  description: Notes on documentation, free-threaded Python, and building the tools I use.
+presentation:
+  layout: vanilla
+mounts: mounts.yaml
