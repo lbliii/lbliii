@@ -15,14 +15,12 @@ description: My Python libraries, documentation tools, and experiments in storyt
 
 - [Pounce](https://github.com/lbliii/pounce) An ASGI server built around free-threaded Python.
 - [Chirp](https://github.com/lbliii/chirp) A web framework that sends HTML over the wire.
-- [Chirp UI](https://github.com/lbliii/chirp-ui) A component library for Chirp.
 - [Kida](https://github.com/lbliii/kida) A template engine that understands the structure of a page.
 - [Patitas](https://github.com/lbliii/patitas) A Markdown parser that turns a document into a typed tree.
 - [Rosettes](https://github.com/lbliii/rosettes) Syntax highlighting for the code examples in those documents.
 - [Plume](https://github.com/lbliii/plume) Pages that keep their data, layout, and interactions together.
 - [Milo](https://github.com/lbliii/milo-cli) A library for building command-line tools.
 - [Zoomies](https://github.com/lbliii/zoomies) QUIC and HTTP/3 protocol logic independent of network I/O.
-- [Purr](https://github.com/lbliii/purr) A runtime for giving static sites dynamic behavior.
 - [Bengal](https://github.com/lbliii/bengal) A static site generator and the original home of this blog.
 
 ## Tools and experiments
