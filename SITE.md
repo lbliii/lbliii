@@ -54,3 +54,16 @@ steps:
 ```
 
 Use three steps with icons from `figures.py`. Quote labels containing commas or YAML punctuation. For a bar chart replace `steps` with `bars` containing pairs such as `[Before, 40]` and `[After, 10]`. Add `unit: " ms"` and a `note` describing the measurement. All bars share a zero baseline and one scale.
+
+## Link previews
+
+Edit the homepage title and description in `site/pages/_index.md`. The title
+uses `Name — Specialty & Focus` for the two blocks on the homepage card.
+Orbit uses each page’s title, the local fonts and the Bengal illustration
+to build a 1200 × 627 JPEG next to its HTML. The shell links to that card
+in Open Graph and X metadata. The public sitemap lists just the published
+pages. Draft previews have no sitemap.
+
+Inspect `dist/lbliii/share.jpg` and a long article title before publishing.
+After deployment, use [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/)
+with the public page URL to refresh cached metadata.

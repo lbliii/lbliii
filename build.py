@@ -20,6 +20,7 @@ from xml.etree import ElementTree as ET
 import yaml
 
 from figures import render_figures
+from cards import ShareCards
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
@@ -69,7 +70,10 @@ def prepare(app, drafts):
     shutil.copytree(SITE / "templates", app / "templates")
     for name in ("docs.yaml", "mounts.yaml"):
         shutil.copy(SITE / name, app)
-    paths = [p.stem.replace("_index", "") for p in content.glob("*.md")]
+    titles = {}
+    for source in sorted(content.glob("*.md")):
+        slug = "" if source.stem == "_index" else source.stem
+        titles[slug] = yaml.safe_load(source.read_text().split("---\n", 2)[1])["title"]
 
     def page(slug, title, description, body, **extra):
         dest = content / (slug + ".md")
@@ -80,7 +84,7 @@ def prepare(app, drafts):
         dest.write_text(
             "---\n" + yaml.safe_dump(metadata, allow_unicode=True) + "---\n\n" + body
         )
-        paths.append(slug)
+        titles[slug] = title
 
     notes = []
     for source in sorted((ROOT / "blog/content/posts").glob("*.md")):
@@ -172,7 +176,15 @@ def prepare(app, drafts):
             '<span aria-hidden="true">→</span></a>'
         )
     (app / "templates/recent.html").write_text("\n".join(recent))
-    return paths, notes
+    return titles, notes
+
+
+def sitemap(slugs, dest):
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for slug in sorted(slugs):
+        link = f"{URL}/{slug}/" if slug else URL + "/"
+        ET.SubElement(ET.SubElement(root, "url"), "loc").text = link
+    ET.ElementTree(root).write(dest / "sitemap.xml", encoding="utf-8", xml_declaration=True)
 
 
 def rss(notes, dest):
@@ -243,7 +255,7 @@ def build(drafts):
     dest = base / "lbliii"
     with tempfile.TemporaryDirectory(dir=ROOT) as work:
         app = Path(work)
-        paths, notes = prepare(app, drafts)
+        titles, notes = prepare(app, drafts)
         export = app / "public"
         subprocess.run(
             [
@@ -267,7 +279,8 @@ def build(drafts):
                 ROOT / f"blog/assets/fonts/outfit-{weight}.woff2", output / "assets"
             )
         # Publish only the portfolio routes. The static reader needs no Chirp runtime.
-        for slug in paths:
+        cards = ShareCards(output / "assets")
+        for slug, title in titles.items():
             target = output / slug / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             html = (export / slug / "index.html").read_text()
@@ -282,6 +295,9 @@ def build(drafts):
                     "<head>", '<head><meta name="robots" content="noindex">'
                 )
             target.write_text(html)
+            cards.render(slug, title, target.with_name("share.jpg"))
+        if not drafts:
+            sitemap(titles, output)
         rss(notes, output)
         (output / ".nojekyll").touch()
         checker = CheckLinks(output)
