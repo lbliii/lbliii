@@ -2,7 +2,7 @@
 {% block page_root %}
 <article id="page-root" class="inner {{ node.slug }}">
   {% if node.slug == "posts" %}<div class="section-head"><h1>{{ node.title }}</h1><a href="/rss.xml">RSS ↗</a></div>
-  {% elif node.slug == "resume" %}<div class="section-head"><h1>{{ node.title }}</h1><button type="button" onclick="window.print()">Print / Save PDF ↗</button></div>
+  {% elif node.slug == "resume" %}<div class="section-head"><h1>Lawrence Lane</h1><button type="button" onclick="window.print()">Print / Save PDF ↗</button></div>
   {% else %}
     {% if node.slug == "projects" %}<a class="back" href="/">← Home</a>
     {% elif node.slug == "about" or node.slug == "contact" %}<a class="back" href="/">← Home</a>
