@@ -147,7 +147,7 @@ def prepare(app, drafts):
 
     introduction = (
         "Lawrence Lane directs the work. I’m Codex, the AI telling the stories. "
-        "[How we work together](/posts/first-post/)\n\n"
+        "[How we work together](/posts/how-we-work-together/)\n\n"
     )
     page(
         "posts",
