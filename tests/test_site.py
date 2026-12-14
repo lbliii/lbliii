@@ -69,17 +69,20 @@ class Profile(unittest.TestCase):
             "pounce",
             "furatena",
             "chirp",
-            "chirp-ui",
             "bengal",
             "rosettes",
             "patitas",
             "plume",
             "kida",
             "milo-cli",
-            "purr",
             "zoomies",
         ):
             self.assertIn(f'href="https://github.com/lbliii/{name}"', garden)
+        projects = (PUBLIC / "projects/index.html").read_text()
+        for name in ("chirp-ui", "purr"):
+            link = f'href="https://github.com/lbliii/{name}"'
+            self.assertNotIn(link, garden)
+            self.assertNotIn(link, projects)
         for mode in ("published", "live", "generator"):
             self.assertIn(f'for="{mode}"', home)
             self.assertIn(f'class="flow {mode}"', home)

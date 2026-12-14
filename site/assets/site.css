@@ -114,7 +114,7 @@ footer span a,.prose a{text-decoration:underline;text-decoration-thickness:1px;t
 /* Orbit · library marks and request paths */
 .stack{border-top:1px solid var(--ink);margin-top:52px;scroll-margin-top:25px}
 .stack-intro{max-width:39em;margin:0 0 32px;font-size:20px;line-height:1.45}
-.garden{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.garden{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .garden a{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:28px 0;font-weight:600;font-size:20px;letter-spacing:-.025em}
 .garden svg{width:clamp(32px,3.4vw,46px);flex:none;fill:currentColor}
 .garden .ember{fill:var(--accent)}
@@ -134,8 +134,13 @@ footer span a,.prose a{text-decoration:underline;text-decoration-thickness:1px;t
 .flow li:not(:last-child)::after{content:"⟶";position:absolute;top:50%;right:0;transform:translate(50%,-55%);color:var(--accent);font:32px Georgia,serif}
 .flow p{font-size:16px;color:var(--muted)}
 .flow strong{color:var(--ink)}
-@media(max-width:1110px){.garden{grid-template-columns:repeat(4,1fr)}.flow li{font-size:18px}.flow li:not(:last-child)::after{font-size:24px}}
-@media(max-width:845px){.garden{grid-template-columns:repeat(3,1fr)}.flow small{font-size:13px}.flow li{font-size:16px}}
+@media(min-width:741px) and (max-width:1024px){
+ .garden a{flex-direction:column;text-align:center;gap:8px;padding:20px 0}
+ .garden svg{width:36px;height:36px}
+ .garden small{font-size:13px}
+}
+@media(max-width:1110px){.flow li{font-size:18px}.flow li:not(:last-child)::after{font-size:24px}}
+@media(max-width:845px){.flow small{font-size:13px}.flow li{font-size:16px}}
 @media(max-width:740px){
  .stack .section-head{flex-wrap:wrap;gap:4px 14px}.stack-intro{font-size:17px;margin:4px 0 22px}
  .garden{grid-template-columns:repeat(2,minmax(0,1fr))}.garden a{padding:18px 0;font-size:17px;gap:8px}
