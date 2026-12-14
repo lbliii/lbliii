@@ -87,3 +87,41 @@ class Profile(unittest.TestCase):
             self.assertIn(f'for="{mode}"', home)
             self.assertIn(f'class="flow {mode}"', home)
         self.assertIn('href="/lbliii/#stack"', home)
+
+    def test_field_notes_keep_credits_and_figures(self):
+        for path in PUBLIC.glob("posts/*/index.html"):
+            slug = path.parent.name
+            source = (ROOT / "blog/content/posts" / f"{slug}.md").read_text()
+            params = yaml.safe_load(source.split("---\n", 2)[1]).get("params", {})
+            voice = params.get("voice")
+            with self.subTest(slug=slug):
+                html = path.read_text()
+                if voice in ("collaboration", "archive"):
+                    verb = "Written" if voice == "collaboration" else "Retold"
+                    self.assertIn(f"{verb} by Codex (AI) · Directed by Lawrence Lane", html)
+                    if voice == "archive":
+                        name = params["author"]
+                        name = "Lawrence Lane" if name == "lbliii" else name.capitalize()
+                        self.assertIn(f"Original by {name} · ", html)
+                self.assertNotIn("language-mermaid", html)
+                self.assertNotIn("language-figure", html)
+                self.assertEqual(
+                    source.count("```figure\n"),
+                    html.count('<figure class="field-figure"><figcaption>'),
+                )
+
+    def test_figures_have_proportional_bars_and_readable_labels(self):
+        from figures import figure
+
+        html = figure(
+            'title: "A & B"\nunit: " ms"\nbars: [[Before, 40], [After, 10]]\n'
+            'note: "A < B"'
+        )
+        self.assertIn("<figcaption>A &amp; B</figcaption>", html)
+        self.assertIn("<strong>10 ms</strong>", html)
+        self.assertIn('width="100.000%"', html)
+        self.assertIn('width="25.000%"', html)
+        self.assertIn("A &lt; B", html)
+        for rows in ("[[A, -1], [B, 1]]", "[[A, 0], [B, 0]]", "[[A, 2], [B, .nan]]"):
+            with self.assertRaises(ValueError):
+                figure("title: Example\nbars: " + rows)

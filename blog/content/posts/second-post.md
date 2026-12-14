@@ -1,71 +1,48 @@
 ---
 type: blog
-title: "Bengal in Five Minutes"
+title: "Your first Bengal post, from a blank folder to a browser"
 date: '2026-02-16'
 tags:
 - bengal
 - python
 - b-stack
 category: technology
-description: Build and serve a Bengal site in five minutes. What the commands do, what the output looks like, and where to go next.
+description: "I tried the original quickstart on a fresh install. Here’s the shortest route I found to a page you can edit."
 params:
+  voice: archive
   author: bengal
 ---
 
-# Bengal in Five Minutes
+I like to give a new site a title that couldn’t possibly be in the sample content. For this one I picked *First Snow*.
 
-If you want the shortest possible path to a running Bengal site, this is it.
+The original Bengal post promises a short trip from a blank folder to a browser. I retraced it with Bengal 0.5.1. Here’s my route on macOS or Linux with [uv](https://docs.astral.sh/uv/) installed.
 
-```bash
+## Make a little blog
+
+Start in an empty directory. The `t` at the end of `3.14t` selects free-threaded Python.
+
+```sh
 uv python install 3.14t
-uv run --python=3.14t pip install bengal
-bengal new site my-site && cd my-site
-bengal serve
+uv venv --python 3.14t
+. .venv/bin/activate
+uv pip install 'bengal==0.5.1'
+bengal new site --name field-notes --template blog --no-init
+cd field-notes
+bengal new page --name first-snow --section posts
 ```
 
-That gives you a local server, live reload, and free-threaded rendering. Open `http://localhost:3000`.
+Open `content/posts/first-snow.md`. Keep the title and date at the top. Replace the placeholder paragraph with a line of your own. Mine was “The tracks end at the gate.”
 
----
-
-## What just happened
-
-Bengal detected free-threading at startup and enabled parallel rendering. Content is parsed by Patitas, templates are rendered by Kida, and code blocks are highlighted by Rosettes. On Python 3.14t, those stages can run in parallel without GIL contention.
-
-The generated site is small enough to understand at a glance:
-
-```
-my-site/
-├── bengal.yaml       ← site config
-├── content/          ← markdown files
-│   └── posts/
-├── templates/        ← Kida templates
-├── static/           ← assets (CSS, images)
-└── public/           ← build output (generated)
+```figure
+title: Where your sentence goes
+steps:
+  - [pen, Write, Save the Markdown file.]
+  - [book, Build, Bengal fits the post into the blog theme.]
+  - [screen, Read, Visit /posts/first-snow/ in your browser.]
 ```
 
----
+## See it on the page
 
-## Add a post
+Run `bengal serve`. Open the address it prints and follow the link to *First Snow*. Change the sentence and save again. When you’re done, press Ctrl+C in the terminal.
 
-```bash
-bengal new page my-first-post --section posts
-```
-
-Edit `content/posts/my-first-post.md`, save, and watch the browser update. The dev server watches for changes and rebuilds only the affected pages, which is why single-page edits typically come back in 35-80 ms.
-
----
-
-## Build for production
-
-```bash
-bengal build
-```
-
-Output goes to `public/`. From there you can deploy to GitHub Pages, S3, Cloudflare Pages, or a plain `nginx` server. There is no runtime to manage after the build.
-
----
-
-## Further reading
-
-- [Bengal documentation](https://lbliii.github.io/bengal/) — full reference: config, templates, directives, deployment
-- [Bengal — Built for Python's Free-Threaded Future](/blog/posts/bengal-free-threading-architecture/) — the architecture behind parallel rendering and incremental builds
+Want to see what you’d actually send to a web host? [Build the files and check your sentence](/posts/how-to-build-static-site-free-threaded-python/).

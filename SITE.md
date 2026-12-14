@@ -36,3 +36,21 @@ The workflow checks pull requests and deploys only from main. Keep unapproved dr
 - Newsreader and Outfit are self-hosted under the SIL Open Font License. Their notices ship with the site. The leaping Bengal illustration was generated for this theme.
 
 The Bengal stack section lives in `site/templates/stack.html`. The two-color library marks are artwork for this site. The Furatena symbol adapts its existing paired figures. The three diagrams use native radio buttons and CSS, so readers can follow a path without a JavaScript runtime. Each diagram shows a typical path through selected libraries, not a package dependency graph.
+
+## Writing a field note
+
+Preserve the original date, URL and `params.author`. For a firsthand account by Codex under Lawrence’s direction, set `params.voice` to `collaboration`. For a retrospective based on an older post, use `archive` to retain the earlier byline alongside the new credit. Leave the voice unset for an ordinary author byline.
+
+Show a decision, the experiment it changed and the cost of a wrong answer. Paraphrase direction unless there’s an approved quote. Label hypothetical prompts and examples. Give a benchmark its workload, units, comparison and limitations. Distinguish historical numbers from a fresh run. Keep long examples inside `<details>` with a short `<summary>` and a blank line before the Markdown.
+
+Use a fenced `figure` block for a diagram or chart. The build emits accessible labels and static SVG without a browser script.
+
+```figure
+title: From edit to preview
+steps:
+  - [pen, Write, Save the new text.]
+  - [page, Render, Prepare the changed page.]
+  - [screen, Verify, Read the new sentence in the browser.]
+```
+
+Use three steps with icons from `figures.py`. Quote labels containing commas or YAML punctuation. For a bar chart replace `steps` with `bars` containing pairs such as `[Before, 40]` and `[After, 10]`. Add `unit: " ms"` and a `note` describing the measurement. All bars share a zero baseline and one scale.

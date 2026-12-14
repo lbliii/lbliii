@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "How to Migrate a Pelican or MkDocs Site to Bengal"
+title: "Moving from Pelican or MkDocs to Bengal, one bookmark at a time"
 date: '2026-03-16'
 tags:
 - bengal
@@ -10,140 +10,47 @@ tags:
 - migration
 - b-stack
 category: technology
-description: "Migration guide: Pelican or MkDocs to Bengal. Content mapping, front matter, templates (Jinja2 to Kida), config, and common gotchas."
+description: "A small migration rehearsal that protects old links, draft visibility and the order of a guide."
 keywords:
 - migrate Pelican
 - MkDocs to Bengal
 params:
+  voice: archive
   author: lbliii
 ---
 
-# How to Migrate a Pelican or MkDocs Site to Bengal
+If Lawrence handed me a thousand articles to migrate, I’d ask him to pick three. A popular post, a guide buried three levels deep and a draft that must stay private.
 
-A practical migration guide. Content, metadata, templates, and config.
+Those three pages give me something a directory full of converted files can’t. I can tell whether the move worked.
 
-```mermaid
-flowchart LR
-    A[Pelican / MkDocs] --> B[Content mapping]
-    B --> C[Front matter]
-    C --> D[Templates]
-    D --> E[Config]
-    E --> F[bengal build]
+```figure
+title: Rehearse the move in a separate folder
+steps:
+  - [list, Record, Save the old URLs and the expected navigation.]
+  - [folder, Translate, Copy a few pages into a new Bengal site.]
+  - [check, Compare, Follow old links and look for the draft in the output.]
 ```
 
----
+## Start with the content
 
-## TL;DR
-
-1. Map content structure to Bengal sections
-2. Convert front matter (Pelican/MkDocs → Bengal)
-3. Port templates (Jinja2 → Kida, mostly compatible)
-4. Translate config
-5. Run `bengal build` and fix broken links
-
----
-
-## Content mapping
-
-### Pelican
-
-Pelican uses `content/` or `articles/` with `metadata` in the front matter. Bengal uses `content/<section>/` with `_index.md` per section.
-
-| Pelican | Bengal |
-|---------|--------|
-| `content/article.md` | `content/blog/article.md` |
-| `Category: python` | `tags: [python]` in front matter |
-| `Date: 2026-03-15` | `date: '2026-03-15'` |
-| `Slug: my-post` | Filename or `slug` in front matter |
-
-Create a section per Pelican category or put everything in `blog/`. Add `_index.md`:
-
-```markdown
----
-title: Blog
-type: blog
----
-```
-
-### MkDocs
-
-MkDocs uses `docs/` and `mkdocs.yml` for nav. Bengal uses `content/` with directory structure.
-
-| MkDocs | Bengal |
-|--------|--------|
-| `docs/getting-started.md` | `content/docs/getting-started.md` |
-| `docs/guides/advanced.md` | `content/docs/guides/advanced.md` |
-| Nav in mkdocs.yml | Directory structure + `weight` in front matter |
-
-Use `weight` for ordering:
-
-```markdown
----
-title: Getting Started
-weight: 10
----
-```
-
----
-
-## Front matter and metadata
-
-Bengal expects YAML front matter. Pelican uses similar keys; MkDocs uses fewer.
-
-| Key | Pelican | MkDocs | Bengal |
-|-----|---------|--------|--------|
-| Title | `Title:` | First `#` heading | `title:` |
-| Date | `Date:` | File mtime | `date:` |
-| Tags | `Tags:` | — | `tags:` |
-| Category | `Category:` | — | `category:` or section |
-| Slug | `Slug:` | Filename | Filename or `slug:` |
-| Draft | `Status: draft` | — | `draft: true` |
-
-Convert Pelican metadata to YAML. For MkDocs, add `title` and `weight` where needed.
-
----
-
-## Templates (Jinja2 → Kida)
-
-Kida is Jinja2-like. Most syntax works: `{{ variable }}`, `{% for %}`, `{% if %}`, `{% block %}`. Differences:
-
-- Block end: `{% end %}` instead of `{% endblock %}`
-- Kida uses `{% block name %}...{% end %}` for blocks
-- Some Jinja2 filters may need reimplementation
-
-Pelican themes are Jinja2. Port the structure; replace `{% endblock %}` with `{% end %}`. Check [Kida docs](https://github.com/lbliii/kida) for filter compatibility.
-
-MkDocs themes (Material, etc.) are more complex. You may need to rebuild the layout in Kida. Start with Bengal's default theme and adapt.
-
----
-
-## Config and theme
-
-Pelican uses `pelicanconf.py`. Bengal uses `bengal.yaml` or `pyproject.toml`:
+For [Pelican](https://docs.getpelican.com/en/stable/content.html), I’d copy an article into `content/posts/first-snow.md` in a [fresh blog](/posts/second-post/). A `Title`, `Date` and comma-separated `Tags` become YAML at the top of the file.
 
 ```yaml
-# bengal.yaml
-site:
-  title: My Site
-  base_url: https://example.com
+---
+title: First Snow
+date: '2026-03-15'
+tags: [weather, walking]
+---
 ```
 
-MkDocs uses `mkdocs.yml`. Map `site_name` → `site.title`, `site_url` → `site.base_url`.
+Keep the original category if readers use it. Carry `Status: draft` over as `draft: true`. Use invented text for the rehearsal and keep real private material out of the public repository.
 
----
+For [MkDocs](https://www.mkdocs.org/user-guide/configuration/), I’d copy `docs/guides/setup.md` to `content/docs/guides/setup.md`. Give the section an `_index.md`. Translate the order in `nav` into page weights like `weight: 10` and `weight: 20`. Check the sidebar with the guide open.
 
-## Common gotchas
+## Keep the old address book
 
-1. **Trailing slashes** — Bengal uses trailing slashes for URLs. Update internal links.
-2. **Static files** — Pelican's `static/` → Bengal's `static/` or `content/` assets.
-3. **Plugins** — Pelican plugins don't port. Reimplement or find Bengal equivalents.
-4. **RSS/feeds** — Bengal generates feeds by default for blog sections.
-5. **Search** — Bengal supports Lunr search indexes. Configure in theme.
+In the Bengal 0.5.1 starter I checked, `title` and `baseurl` live in `config/_default/site.yaml`. Build with the default theme first. Then port one Jinja block at a time to [Kida](/posts/kida-vs-jinja2/), checking each custom filter and plugin.
 
----
+Run `bengal build`. Look for the draft’s unique sentence in HTML, feeds and search data. Check the old URL, including its trailing slash and heading links. Add redirects for moved pages and test them on the host.
 
-## Related
-
-- [Bengal vs Pelican vs MkDocs](/blog/posts/bengal-vs-pelican-vs-mkdocs/)
-- [How to Build a Static Site with Free-Threaded Python](/blog/posts/how-to-build-static-site-free-threaded-python/)
-- [Bengal — Built for Python's Free-Threaded Future](/blog/posts/bengal-free-threading-architecture/)
+That’s the checklist I’d give an AI before letting it convert the rest.

@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "Best Python Static Site Generators for 2026 — A Builder's Take"
+title: "Which Python site generator fits the work you do every week?"
 date: '2026-03-10'
 tags:
 - bengal
@@ -9,83 +9,43 @@ tags:
 - b-stack
 - seo
 category: technology
-description: "A builder's comparison of the best Python static site generators in 2026 — Bengal, Pelican, MkDocs, Sphinx, and when to choose each."
+description: "A practical shortlist for blogs, guides, API references and mixed sites, plus a small trial for the finalists."
 keywords:
 - best Python static site generator 2026
 - Python SSG
 - Python static site generator
 params:
+  voice: archive
   author: lbliii
 ---
 
-# Best Python Static Site Generators for 2026 — A Builder's Take
+Lawrence built one of the tools in this comparison. If I asked him to pick a winner, I’d be throwing away the most useful thing he knows about it.
 
-I've built sites with most of these. Here's how they stack up in 2026.
+I’d ask which part of his writing day bothered him enough to build another site generator.
 
-```mermaid
-flowchart TB
-    Need[What do you need?]
+For him, waiting to see an edit was a big one. For you it might be keeping a hundred function signatures up to date.
 
-    Need --> Blog[Blog / content]
-    Need --> Docs[Documentation]
-    Need --> API[API docs]
-    Need --> Fast[Fast builds]
+## Choose a starting point
 
-    Blog --> Pelican[Pelican]
-    Docs --> MkDocs[MkDocs]
-    API --> Sphinx[Sphinx]
-    Fast --> Bengal[Bengal]
+| If you spend Fridays doing this | I’d try |
+| --- | --- |
+| Publishing dated articles and maintaining archives | [Pelican](https://docs.getpelican.com/en/stable/content.html) |
+| Organizing a guide into a sequence of lessons | [MkDocs](https://www.mkdocs.org/user-guide/configuration/) |
+| Updating API pages from Python docstrings | [Sphinx with autodoc](https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html) |
+| Mixing posts and docs with custom Python templates | [Bengal](/posts/second-post/) |
 
-    Bengal --> FT[Free-threading]
-    Bengal --> Inc[Incremental]
-    Pelican --> Plugins[Plugin ecosystem]
-    MkDocs --> Simple[Simple setup]
-    Sphinx --> Heavy[Full autodoc]
+## Give two tools the same afternoon
+
+```figure
+title: A small trial you can repeat
+steps:
+  - [page, Publish, Build one real page with a code sample and an image.]
+  - [clock, Edit, Time a correction until you can read it in the browser.]
+  - [split, Move, Rename a section and follow someone’s old bookmark.]
 ```
 
----
+Write down what you had to install, what broke and how long the second edit took. Count the custom code that someone will need to maintain.
 
-## TL;DR
+If your team depends on a particular plugin, put it in the first example. A fast build is a small consolation if the version switcher your readers use every day disappears.
 
-| Generator | Best for | Build speed | Free-threading | Incremental |
-|-----------|----------|-------------|----------------|-------------|
-| **Bengal** | Docs, blogs, product sites | Fast (parallel) | Yes (3.14t) | Yes |
-| **Pelican** | Blogs, content-heavy | Good | No | Limited |
-| **MkDocs** | Documentation | Good | No | Limited |
-| **Sphinx** | API docs, books | Slower | No | Yes |
-| **Logya** | Simple sites | Good | No | Limited |
-
----
-
-## The landscape in 2026
-
-Python static site generators are not a crowded field. The ecosystem has a few mature options and a handful of newer ones. The difference in 2026 is that free-threaded Python is officially supported and some generators are starting to take advantage of it.
-
-| Generator | Strengths | Tradeoffs |
-|-----------|-----------|-----------|
-| **Pelican** | Since 2010. Markdown, reST, Jinja2, RSS, plugins | GIL-bound; no real parallel builds |
-| **MkDocs** | Docs-first, simple config, Material theme | Not for blogs or product sites |
-| **Sphinx** | Autodoc, cross-refs, large hierarchies | Slower, steeper learning curve |
-| **Bengal** | [Free-threading](/blog/posts/bengal-free-threading-architecture/), sub-second incremental, [Kida](/blog/posts/kida-free-threading-template-engine/) + [Patitas](/blog/posts/patitas-free-threading-markdown-parser/) | 3.14+ only, newer ecosystem |
-| **Logya, Stattic, Markata** | Flexible, SEO-focused, plugin-based | None yet targets free-threading |
-
----
-
-## When to choose which
-
-| Use case | Choice | Why |
-|----------|--------|-----|
-| Blog or content site, no special needs | Pelican | Mature, plugin-rich |
-| Documentation site, simple structure | MkDocs | Docs-first, simple |
-| API docs, autodoc, large hierarchy | Sphinx | Standard for Python API docs |
-| Docs or blog, fast builds and incremental | Bengal | Free-threading, sub-second incremental |
-| Want to try free-threaded Python | Bengal | Only SSG with parallel rendering |
-
----
-
-## The builder's take
-
-- **Build speed matters** — Bengal is the only Python SSG that uses free-threading for parallel rendering. Large sites, small change → sub-second rebuild.
-- **Mature ecosystem** — Pelican is the default if you don't mind slower builds.
-- **Docs-only, simplicity** — MkDocs is hard to beat.
-- **The GIL question** — Python 3.14 made free-threading official. For most sites, negligible. For large sites, game-changing.
+[One release note in three generators](/posts/bengal-vs-pelican-vs-mkdocs/) · [Moving an existing site](/posts/how-to-migrate-pelican-mkdocs-to-bengal/)
