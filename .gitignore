@@ -1,2 +1,5 @@
-# Uses b-stack workspace .venv (see parent pyproject.toml)
 .venv/
+__pycache__/
+dist/
+preview/
+.DS_Store
