@@ -5,26 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   {% if node %}
   {% let canonical = "https://lbliii.github.io/lbliii/" ~ (node.slug ~ "/" if node.slug else "") %}
-  {% let article = node.slug and node.slug.startswith("posts/") %}
-  {% let alt = node.title ~ " · A Bengal cat leaps across a vermilion sun." %}
   <title>{{ node.title }}{% if node.slug %} · Lawrence Lane{% end %}</title>
   <meta name="description" content="{{ node.description }}">
   <link rel="canonical" href="{{ canonical }}">
   <meta property="og:site_name" content="Lawrence Lane">
-  <meta property="og:type" content="{{ 'article' if article else 'website' }}">
   <meta property="og:url" content="{{ canonical }}">
   <meta property="og:title" content="{{ node.title }}">
   <meta property="og:description" content="{{ node.description }}">
-  <meta property="og:image" content="{{ canonical }}share.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="627">
-  <meta property="og:image:alt" content="{{ alt }}">
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ node.title }}">
   <meta name="twitter:description" content="{{ node.description }}">
-  <meta name="twitter:image" content="{{ canonical }}share.jpg">
-  <meta name="twitter:image:alt" content="{{ alt }}">
+  <!-- export-card -->
+  <meta property="og:type" content="{{ og_type }}">
+  {% for tag in social_tags %}
+  <meta {% if tag.open_graph %}property{% else %}name{% end %}="{{ tag.field }}" content="{{ tag.value }}">
+  {% end %}
+  <!-- /export-card -->
   {% else %}<title>Lawrence Lane</title>{% end %}
   <link rel="icon" href="/assets/cat.svg">
   <link rel="alternate" type="application/rss+xml" title="Field notes" href="/rss.xml">
