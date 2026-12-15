@@ -250,6 +250,26 @@ def make_offline(root):
         )
 
 
+def portfolio_card(html, slug, title):
+    """Pair the final Orbit page with its own JPEG instead of the export's PNGs."""
+    before, start, rest = html.partition("<!-- export-card -->")
+    _, end, after = rest.partition("<!-- /export-card -->")
+    if not start or not end:
+        raise ValueError(f"Missing export card metadata for /{slug}")
+    kind = "article" if slug.startswith("posts/") else "website"
+    image = escape(f"{URL}/{slug + '/' if slug else ''}share.jpg")
+    alt = escape(f"{title} · A Bengal cat leaps across a vermilion sun.")
+    return before + f'''<meta property="og:type" content="{kind}">
+  <meta property="og:image" content="{image}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="{alt}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{image}">
+  <meta name="twitter:image:alt" content="{alt}">''' + after
+
+
 def build(drafts):
     base = ROOT / ("preview" if drafts else "dist")
     dest = base / "lbliii"
@@ -294,7 +314,7 @@ def build(drafts):
                 html = html.replace(
                     "<head>", '<head><meta name="robots" content="noindex">'
                 )
-            target.write_text(html)
+            target.write_text(portfolio_card(html, slug, title))
             cards.render(slug, title, target.with_name("share.jpg"))
         if not drafts:
             sitemap(titles, output)
