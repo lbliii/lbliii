@@ -69,6 +69,7 @@ class Profile(unittest.TestCase):
             "pounce",
             "furatena",
             "chirp",
+            "chirp/tree/main/desktop",
             "bengal",
             "rosettes",
             "patitas",
@@ -86,7 +87,29 @@ class Profile(unittest.TestCase):
         for mode in ("published", "live", "generator"):
             self.assertIn(f'for="{mode}"', home)
             self.assertIn(f'class="flow {mode}"', home)
-        self.assertIn('href="/lbliii/#stack"', home)
+        self.assertIn('href="/lbliii/stack/"', home)
+        self.assertIn('id="stack"', home)
+
+    def test_roadmap(self):
+        atlas = (PUBLIC / "stack/index.html").read_text()
+        self.assertIn('src="/lbliii/assets/bengal-atlas.jpg"', atlas)
+        for slug in ("publishing", "applications", "future", "map"):
+            self.assertIn(f'href="#{slug}"', atlas)
+            self.assertIn(f'id="{slug}"', atlas)
+        built, future = atlas.split('<section id="future"', 1)
+        self.assertEqual(built.count(" source on GitHub"), 11)
+        self.assertIn("Content publishing", built)
+        self.assertIn("Chirp for macOS", built)
+        self.assertIn('href="https://github.com/lbliii/chirp/tree/main/desktop"', built)
+        self.assertNotIn('href="https://github.com/lbliii/perch"', built)
+        self.assertNotIn(" source on GitHub", future)
+        self.assertIn("Proposed next", future)
+        self.assertIn("Burrow", future)
+        self.assertEqual(future.count('<details class="entry">'), 5)
+        for html in (atlas, (PUBLIC / "index.html").read_text()):
+            self.assertIn("11 built", html)
+            self.assertIn("1 proposed", html)
+            self.assertIn("5 ideas", html)
 
     def test_field_notes_keep_credits_and_figures(self):
         for path in PUBLIC.glob("posts/*/index.html"):

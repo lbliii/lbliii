@@ -49,9 +49,9 @@ My **in-house game development platform** gives both titles shared Swift package
 
 ## Open source
 
-I built and maintain a [stack for free-threaded Python](/#stack). **[Bengal](https://lbliii.github.io/bengal/)** builds static sites. [Patitas](https://lbliii.github.io/patitas/) parses Markdown, [Rosettes](https://lbliii.github.io/rosettes/) highlights code, and [Kida](https://lbliii.github.io/kida/) renders templates. [Chirp](https://lbliii.github.io/chirp/) is the web framework and [Pounce](https://lbliii.github.io/pounce/) is the ASGI server.
+I built and maintain a [stack for free-threaded Python](/stack/). **[Bengal](https://lbliii.github.io/bengal/)** builds static sites. [Patitas](https://lbliii.github.io/patitas/) parses Markdown, [Rosettes](https://lbliii.github.io/rosettes/) highlights code, and [Kida](https://lbliii.github.io/kida/) renders templates. [Chirp](https://lbliii.github.io/chirp/) serves web apps with [Pounce](https://lbliii.github.io/pounce/). [Perch](https://github.com/lbliii/chirp/tree/main/desktop) brings Chirp apps to macOS.
 
-**[Furatena](https://furatena-production.up.railway.app/)** publishes Markdown as live documentation, static HTML, and a catalog for AI agents. I use it to [publish this site](https://github.com/lbliii/lbliii/blob/main/SITE.md).
+**[Furatena](https://furatena-production.up.railway.app/)** turns Markdown into static sites, live documentation apps and a catalog for AI tools. It [publishes this portfolio](https://github.com/lbliii/lbliii/blob/main/SITE.md).
 
 **[MCPortal](https://mcportal.lol/)** lets you follow feeds, clip articles, and share them inside an AI assistant.
 

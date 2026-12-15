@@ -3,22 +3,23 @@
 <div id="page-root">
   <section class="hero">
     <div class="intro">
-      <h1>Lawrence<br>Lane<span>.</span></h1>
+      <p class="kicker">Lawrence Lane</p>
+      <h1>I’m rebuilding<br> the web stack<br> in <span>Python.</span></h1>
       <div class="bio">{{ node | doc_body }}</div>
-      <a class="button" href="/projects/">Explore projects <span aria-hidden="true">↗</span></a>
-      <a class="more" href="/about/">More about me <span aria-hidden="true">→</span></a>
+      <a class="button" href="/stack/">Explore the stack <span aria-hidden="true">↗</span></a>
+      <a class="more" href="/about/">About me <span aria-hidden="true">→</span></a>
     </div>
     <img class="orbit" src="/assets/orbit.png" width="1536" height="1024" fetchpriority="high" alt="An engraved Bengal cat leaps across a vermilion sun.">
   </section>
+  {% include "stack.html" %}
   <section class="latest" aria-labelledby="latest">
     <div class="section-head"><h2 id="latest">Field notes</h2><a href="/posts/">All writing <span aria-hidden="true">→</span></a></div>
     {% include "recent.html" %}
   </section>
-  {% include "stack.html" %}
   <section class="shelf">
     <div class="section-head"><h2>From the workbench</h2><a href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
     <div class="trio">
-      <a href="https://github.com/lbliii/furatena"><i>01 / DOCUMENTATION</i><h3>Furatena ↗</h3><p>One catalog for the people reading the docs and the tools that need to understand them.</p></a>
+      <a href="https://github.com/lbliii/furatena"><i>01 / PUBLISHING</i><h3>Furatena ↗</h3><p>I use Furatena to generate this static site and publish live documentation apps.</p></a>
       <a href="https://github.com/lbliii/pounce"><i>02 / PYTHON</i><h3>Pounce ↗</h3><p>A web server that puts free-threaded Python to work on real requests.</p></a>
       <a href="https://github.com/lbliii/elbysodic"><i>03 / STORYTELLING</i><h3>Elbysodic ↗</h3><p>A forum for building fictional worlds with other people, one post at a time.</p></a>
     </div>

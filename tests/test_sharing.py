@@ -47,9 +47,8 @@ class Sharing(unittest.TestCase):
         )
         self.assertEqual(
             meta["description"],
-            "I build the tools behind the docs. Explore my open-source Python projects, "
-            "documentation platforms, and field notes on building everything from Markdown "
-            "parsers to web servers.",
+            "I’m Lawrence Lane, a technical writer rebuilding the web stack in Python. "
+            "Explore the Bengal Project, from a Markdown parser to interactive apps.",
         )
 
     def test_sitemap_and_share_cards(self):

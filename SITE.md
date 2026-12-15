@@ -35,6 +35,8 @@ The workflow checks pull requests and deploys only from main. Keep unapproved dr
 - The build translates legacy Bengal tabs into labeled sections and list tables into Markdown. Furatena parses the documents, freezes the catalog, and renders HTML. Only the selected profile pages, tag pages, articles, feed, and local assets go to Pages. Legacy Bengal configuration is retained for reference.
 - Newsreader and Outfit are self-hosted under the SIL Open Font License. Their notices ship with the site. The leaping Bengal illustration was generated for this theme.
 
+The Bengal Project roadmap lives in `site/bengal.plume`. Edit the two lists of built tools and the list of ideas there. The build renders the page at `/stack/` and reuses its progress block on the homepage. The three islands in `site/assets/bengal-atlas.jpg` are an AI-generated engraving. Their chapter links work without JavaScript.
+
 The Bengal stack section lives in `site/templates/stack.html`. The two-color library marks are artwork for this site. The Furatena symbol adapts its existing paired figures. The three diagrams use native radio buttons and CSS, so readers can follow a path without a JavaScript runtime. Each diagram shows a typical path through selected libraries, not a package dependency graph.
 
 ## Writing a field note

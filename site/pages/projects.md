@@ -4,17 +4,20 @@ description: My Python libraries, documentation tools, and experiments in storyt
 ---
 ## Things I use and build
 
-- [Furatena](https://github.com/lbliii/furatena) One catalog for live documentation, frozen sites, search, PDFs, and tools that read docs.
+- [Furatena](https://github.com/lbliii/furatena) A content publisher that builds static sites like this one and powers live documentation apps.
 - [Elbysodic](https://github.com/lbliii/elbysodic) A forum for people who write stories together.
-- [Sunwell](https://github.com/lbliii/sunwell-old) An AI assistant I built. Explore the earlier public version.
+- [Sunwell](https://github.com/lbliii/sunwell-old) My coding workbench for Mac uses Perch’s Swift host. This link opens an earlier public version of Sunwell.
 - [Ambiance Studio](https://github.com/lbliii/ambiance-studio) A workshop for turning layers of painted scenery into ambient films.
 - [TellyQ](https://github.com/lbliii/tellyq) A personal TV programmer for deciding what comes on next.
 - [MCPortal](https://github.com/lbliii/mcportal) A reading room inside an AI agent, with windows into feeds and discussions.
 
 ## The Python stack
 
+[Explore the Bengal Project roadmap](/stack/) to see how these tools fit together.
+
 - [Pounce](https://github.com/lbliii/pounce) An ASGI server built around free-threaded Python.
 - [Chirp](https://github.com/lbliii/chirp) A web framework that sends HTML over the wire.
+- [Perch](https://github.com/lbliii/chirp/tree/main/desktop) Chirp’s macOS toolkit, packaged separately in the same repository.
 - [Kida](https://github.com/lbliii/kida) A template engine that understands the structure of a page.
 - [Patitas](https://github.com/lbliii/patitas) A Markdown parser that turns a document into a typed tree.
 - [Rosettes](https://github.com/lbliii/rosettes) Syntax highlighting for the code examples in those documents.

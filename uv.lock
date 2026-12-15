@@ -244,6 +244,15 @@ wheels = [
 ]
 
 [[package]]
+name = "esprima2"
+version = "6.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/b3/87832c18ff84010a08ea64e4c0c4c91550e0e28207b835db4849cd0aec81/esprima2-6.0.0.tar.gz", hash = "sha256:3a4f045a7171b1027ae770d4b28caf55f987f133436d569d52e221ae313d9f83", size = 60044, upload-time = "2026-04-22T01:09:19.38Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/10/583154299cde5ba31a2818490788398c9a9cbb01292cc485d505e03b5966/esprima2-6.0.0-py3-none-any.whl", hash = "sha256:0596fae544e0a9d7a07b1243ee9e9016b568812c20f9a06cb8f85bbb7c2ef443", size = 76031, upload-time = "2026-04-22T01:09:17.918Z" },
+]
+
+[[package]]
 name = "fonttools"
 version = "4.69.1"
 source = { registry = "https://pypi.org/simple" }
@@ -370,6 +379,7 @@ dependencies = [
     { name = "fonttools" },
     { name = "furatena" },
     { name = "pillow" },
+    { name = "plume-pages" },
     { name = "pyyaml" },
 ]
 
@@ -379,6 +389,7 @@ requires-dist = [
     { name = "fonttools", specifier = ">=4" },
     { name = "furatena", specifier = "==0.5.1" },
     { name = "pillow", specifier = ">=12" },
+    { name = "plume-pages", specifier = ">=0.2,<0.4" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 
@@ -438,6 +449,20 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/bb/af/c30dd9ef6a3dce84ecb1b2393cac629047a32e66279056c6cb46c3ffd65c/pillow-13.0.0-cp314-cp314t-win32.whl", hash = "sha256:06903aac074d00c988e77a1fc435286dc498506d4ca8d6f69df9babddf4ecc15", size = 6517204, upload-time = "2026-10-16T22:17:03.722Z" },
     { url = "https://files.pythonhosted.org/packages/85/d5/ef3a8ae7609c8ab26570abf18194882534b480d245a9148b895a2262c004/pillow-13.0.0-cp314-cp314t-win_amd64.whl", hash = "sha256:9a635068d9793c7f0d929f39f18b58f1bd86c236e8e7b64167b86af9232ebca0", size = 7286695, upload-time = "2026-10-16T22:17:05.543Z" },
     { url = "https://files.pythonhosted.org/packages/84/3c/0861db0c69a03689ebe3e7599d35668a414deb5aaafd8255215e4e62e3d3/pillow-13.0.0-cp314-cp314t-win_arm64.whl", hash = "sha256:0d1a9cf7bc6917538b20f8d06b9ab2147e542f68849e96fc58eb66bdf6acc692", size = 2698098, upload-time = "2026-10-16T22:17:07.674Z" },
+]
+
+[[package]]
+name = "plume-pages"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "esprima2" },
+    { name = "kida-templates" },
+    { name = "tinycss2" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c8/5b/3b725b6e77e4fcdf08df45484e7306310ca8a2a42fce93a0eada4849146a/plume_pages-0.3.0.tar.gz", hash = "sha256:2afe3e2565771fba3ea2dc619ba2552d9ac28d72926b5f710000b368440c33e3", size = 279958, upload-time = "2026-12-15T19:20:26.921Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/73/26/b2c8a95cbeb4097fcb82dc3214f4e740ef24845f0f00add45afe60f41622/plume_pages-0.3.0-py3-none-any.whl", hash = "sha256:825e1c3467546871b8b08643a9a92e51414c8e5455dfa08d2b7a206c2e2850b5", size = 197266, upload-time = "2026-12-15T19:20:25.528Z" },
 ]
 
 [[package]]

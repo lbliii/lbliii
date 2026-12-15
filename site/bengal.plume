@@ -1,0 +1,126 @@
+@plume 1
+title = "The Bengal Project"
+description = "A map of the Python tools I built, from a Markdown parser to a desktop app, and where I want to go next."
+route = "/stack"
+
+@data
+[types.Project]
+name = "str"
+layer = "str"
+story = "str"
+source = "str"
+example = "str"
+label = "str"
+
+[publishing]
+type = "list[Project]"
+value = [
+  { name = "Bengal", layer = "Static sites", story = "Bengal is the static site generator I built for the original version of this blog. Changing one sentence gave me a surprisingly good way to measure how much of the site I was rebuilding.", source = "bengal", example = "/posts/bengal-free-threading-architecture/", label = "Follow one edit" },
+  { name = "Patitas", layer = "Markdown", story = "Patitas takes a document apart. A heading, a paragraph and a code sample each get a place in a tree that other tools can read before a single line of HTML exists.", source = "patitas", example = "https://github.com/lbliii/patitas/tree/main/examples/ast", label = "Inspect a document tree" },
+  { name = "Rosettes", layer = "Syntax highlighting", story = "When Patitas finds a code sample, Rosettes can identify the strings, keywords and comments inside it. The site gets to choose how those pieces look.", source = "rosettes", example = "/posts/rosettes-free-threading-syntax-highlighter/", label = "Follow a code sample" },
+  { name = "Kida", layer = "Templates", story = "I wanted to ask a template which data it needs. Kida can tell me which parts of a page depend on the site menu, for example, so I know what to redraw when it changes.", source = "kida", example = "/posts/kida-static-analysis-templates/", label = "Look inside a template" },
+  { name = "Furatena", layer = "Content publishing", story = "I use Furatena to generate this static site and run live documentation apps. Both start with a catalog of Markdown files. The same entry can become a web page, a search result or a clean copy for an AI tool.", source = "furatena", example = "/#tools", label = "See how this site is built" }
+]
+
+[applications]
+type = "list[Project]"
+value = [
+  { name = "Pounce", layer = "Web server", story = "A reader opens a page. Pounce accepts the connection and can send the first part of the response while Python is still working on the rest.", source = "pounce", example = "/posts/pounce-free-threading-asgi-server/", label = "Meet the workers" },
+  { name = "Zoomies", layer = "QUIC and HTTP/3", story = "To see what happens beneath a request, I built a way to step through a conversation between two endpoints. The example runs a client and a server in memory.", source = "zoomies", example = "https://github.com/lbliii/zoomies/blob/main/examples/client_server.py", label = "Trace a request" },
+  { name = "Chirp", layer = "Web framework", story = "When you open a thread, you need the whole page. When a reply arrives, you only need the new post. Chirp can serve both from named blocks in the same Kida template.", source = "chirp", example = "/posts/chirp-kida-ast-driven-partial-rendering/", label = "Follow a partial update" },
+  { name = "Milo", layer = "Commands and agents", story = "I can write one typed Python function and give it to a person at a terminal and an agent using MCP. Milo derives both interfaces from the function signature.", source = "milo-cli", example = "https://github.com/lbliii/milo-cli/tree/main/examples/greet", label = "Try a first command" },
+  { name = "Plume", layer = "Interactive pages", story = "A page’s data, layout and interactions live together in a .plume file. This map is one of those pages. Its project lists supply the counts you saw on the homepage.", source = "plume", example = "https://lbliii.github.io/plume/gallery.html", label = "Browse the gallery" },
+  { name = "Perch", layer = "Chirp for macOS", story = "I build Perch alongside Chirp and package it separately as chirp-perch. You can launch and package a Mac app with either “perch” or “chirp desktop”. In Sunwell, I use Perch’s experimental Swift host to display the workbench in a native window.", source = "chirp/tree/main/desktop", example = "https://lbliii.github.io/chirp/docs/quality/deployment/desktop/", label = "Package an app" }
+]
+
+[types.Idea]
+name = "str"
+layer = "str"
+story = "str"
+
+[ideas]
+type = "list[Idea]"
+value = [
+  { name = "Murmur", layer = "Offline collaboration", story = "Two writers edit a scene on a train. When the signal comes back, can they reconcile both drafts without losing a line?" },
+  { name = "Prowl", layer = "Search", story = "If I search for a Python function, can the index tell a working code example from a passing mention in a paragraph?" },
+  { name = "Den", layer = "Identity and access", story = "A writer joins two communities. Can they use one account while keeping their characters, roles and private drafts separate?" },
+  { name = "Hatch", layer = "Background work", story = "A server restarts halfway through a book export. Can the job pick up at the last finished chapter?" },
+  { name = "Canopy", layer = "Deployment", story = "Can I take a working local app, share a preview and roll back a bad release from the same project?" }
+]
+
+@layout
+{% def project(item: Project) %}
+<details class="entry">
+  <summary><strong>{{ item.name }}</strong><span>{{ item.layer }}</span></summary>
+  <div class="entry-body">
+    <p>{{ item.story }}</p>
+    <a href="{{ item.example }}">{{ item.label }} →</a>
+    <a aria-label="{{ item.name }} source on GitHub" href="https://github.com/lbliii/{{ item.source }}">Source ↗</a>
+  </div>
+</details>
+{% end %}
+
+<article id="page-root" class="atlas">
+  <header class="atlas-head" id="map">
+    <p class="kicker">An open-source roadmap</p>
+    <h1>{{ page.title }}<span>.</span></h1>
+    <p>What if building an application could be as simple as writing a document?</p>
+  </header>
+  <nav class="islands" aria-label="Roadmap chapters">
+    <img src="/assets/bengal-atlas.jpg" width="2172" height="724" fetchpriority="high" alt="A route from a library on an open book through an observatory city to a mountain summit.">
+    <a href="#publishing"><i>01 / Built</i><span>Publish a page</span></a>
+    <a href="#applications"><i>02 / Built</i><span>Build an app</span></a>
+    <a href="#future"><i>03 / Ahead</i><span>Keep it in sync</span></a>
+  </nav>
+  {% block progress %}
+  <div class="legend">
+    <span>{{ (publishing | length) + (applications | length) }} built</span>
+    <span>1 proposed</span>
+    <span>{{ ideas | length }} ideas</span>
+  </div>
+  {% end %}
+  <section id="publishing" class="chapter">
+    <div>
+      <p class="kicker">01 / Built</p>
+      <h2>Publish a page</h2>
+      <p>I started with a writer’s question. What happens between saving a sentence and seeing it in a browser?</p>
+      <p>Bengal built the first version of my blog. Today Furatena turns these field notes into a static site. I also use it to publish live documentation from the same kind of source files.</p>
+      <a class="story-link" href="/posts/the-vertical-stack-thesis/">Why I built the stack →</a>
+    </div>
+    <div>{% for item in publishing %}{{ project(item) }}{% end %}</div>
+  </section>
+  <section id="applications" class="chapter">
+    <div>
+      <p class="kicker">02 / Built</p>
+      <h2>Build an app</h2>
+      <p>Put a reply box under that sentence and someone else can write back. How do I get their words onto your screen without disturbing the paragraph you’re typing?</p>
+      <p>Plume keeps the page and its interactions in one file. Chirp can update just the part that changed. With Perch, Chirp’s macOS toolkit, I can put that app on the desktop.</p>
+      <a class="story-link" href="https://github.com/lbliii/elbysodic">Explore Elbysodic, a home for writers ↗</a>
+    </div>
+    <div>{% for item in applications %}{{ project(item) }}{% end %}</div>
+  </section>
+  <section id="future" class="chapter">
+    <div>
+      <p class="kicker">03 / Ahead</p>
+      <h2>Keep it in sync</h2>
+      <p>Say you post a reply. The thread changes, the unread count goes up and the writer you mentioned gets a notification.</p>
+      <p>I want to describe that change once and let the stack figure out which parts of each reader’s screen need to update.</p>
+      <p class="fine">These are proposals with working names. I’ll add examples and source links as they take shape.</p>
+    </div>
+    <div>
+      <div class="next-up">
+        <p class="kicker">Proposed next</p>
+        <h3>Burrow <span>Reactive data</span></h3>
+        <p>My first experiment would connect a saved reply in Elbysodic to two open windows. Both readers see the new post, only one gets a mention, and neither loses a draft.</p>
+      </div>
+      <p class="kicker">Exploring</p>
+      {% for idea in ideas %}
+      <details class="entry">
+        <summary><strong>{{ idea.name }}</strong><span>{{ idea.layer }}</span></summary>
+        <div class="entry-body"><p>{{ idea.story }}</p></div>
+      </details>
+      {% end %}
+    </div>
+  </section>
+  <div class="atlas-end"><a href="#map">Back to the map ↑</a><a href="/posts/">Read the field notes →</a></div>
+</article>

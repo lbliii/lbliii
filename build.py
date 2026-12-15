@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 import yaml
+from plume import Page
 
 from figures import render_figures
 from cards import ShareCards
@@ -85,6 +86,13 @@ def prepare(app, drafts):
             "---\n" + yaml.safe_dump(metadata, allow_unicode=True) + "---\n\n" + body
         )
         titles[slug] = title
+
+    # Orbit provides the site shell. Keep rendered Plume content literal
+    # when Furatena compiles the surrounding Kida templates.
+    atlas = Page.load(SITE / "bengal.plume")
+    page("stack", atlas.title, atlas.document.meta.description, "")
+    for name, html in (("atlas", atlas.render()), ("progress", atlas.render_block("progress"))):
+        (app / f"templates/{name}.html").write_text("{% raw %}" + html + "{% endraw %}")
 
     notes = []
     for source in sorted((ROOT / "blog/content/posts").glob("*.md")):
