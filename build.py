@@ -175,8 +175,12 @@ def prepare(app, drafts):
             "Articles tagged " + tag,
             listing([p for p in notes if tag in p["tags"]]),
         )
+    featured_notes = sorted(
+        notes,
+        key=lambda p: (p["slug"] != "posts/how-we-work-together",),
+    )
     recent = []
-    for p in notes[:3]:
+    for p in featured_notes[:3]:
         topic = p["tags"][0]
         recent.append(
             f'<a class="note" href="/{p["slug"]}/"><time>{p["label"]}</time>'

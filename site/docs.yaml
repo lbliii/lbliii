@@ -1,7 +1,7 @@
 site:
   name: Lawrence Lane
-  tagline: Technical writer and documentation engineer
-  description: Notes on documentation, free-threaded Python, and building the tools I use.
+  tagline: Documentation engineer and AI tooling builder
+  description: Building docs and tools that AI agents can use—MCP servers, agent skills, evaluation harnesses, and a free-threaded Python publishing stack.
 presentation:
   layout: vanilla
 mounts: mounts.yaml

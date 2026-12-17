@@ -39,16 +39,16 @@ class Sharing(unittest.TestCase):
         html = (PUBLIC / "index.html").read_text()
         meta = Head(html).values
         self.assertIn(
-            "<title>Lawrence Lane — Documentation Engineering &amp; Open Source</title>",
+            "<title>Lawrence Lane — AI Tooling &amp; Documentation Engineering</title>",
             html,
         )
         self.assertEqual(
-            meta["og:title"], "Lawrence Lane — Documentation Engineering & Open Source"
+            meta["og:title"], "Lawrence Lane — AI Tooling & Documentation Engineering"
         )
         self.assertEqual(
             meta["description"],
-            "I’m Lawrence Lane, a technical writer rebuilding the web stack in Python. "
-            "Explore the Bengal Project, from a Markdown parser to interactive apps.",
+            "I build docs and tools that AI agents can actually use—MCPortal, "
+            "DocsFab at NVIDIA, Furatena, Plume, and the Bengal Project.",
         )
 
     def test_sitemap_and_share_cards(self):
