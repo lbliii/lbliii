@@ -15,7 +15,7 @@ label = "str"
 [publishing]
 type = "list[Project]"
 value = [
-  { name = "Bengal", layer = "Static sites", story = "Bengal is the static site generator I built for the original version of this blog. Changing one sentence gave me a surprisingly good way to measure how much of the site I was rebuilding.", source = "bengal", example = "/posts/bengal-free-threading-architecture/", label = "Follow one edit" },
+  { name = "Bengal", layer = "Static sites", story = "Bengal is the static site generator I built for the original version of this blog. It tracks what each page used, so after I change one sentence it can work out which pages to rebuild.", source = "bengal", example = "/posts/bengal-free-threading-architecture/", label = "Follow one edit" },
   { name = "Patitas", layer = "Markdown", story = "Patitas takes a document apart. A heading, a paragraph and a code sample each get a place in a tree that other tools can read before a single line of HTML exists.", source = "patitas", example = "https://github.com/lbliii/patitas/tree/main/examples/ast", label = "Inspect a document tree" },
   { name = "Rosettes", layer = "Syntax highlighting", story = "When Patitas finds a code sample, Rosettes can identify the strings, keywords and comments inside it. The site gets to choose how those pieces look.", source = "rosettes", example = "/posts/rosettes-free-threading-syntax-highlighter/", label = "Follow a code sample" },
   { name = "Kida", layer = "Templates", story = "I wanted to ask a template which data it needs. Kida can tell me which parts of a page depend on the site menu, for example, so I know what to redraw when it changes.", source = "kida", example = "/posts/kida-static-analysis-templates/", label = "Look inside a template" },
@@ -26,7 +26,7 @@ value = [
 type = "list[Project]"
 value = [
   { name = "Pounce", layer = "Web server", story = "A reader opens a page. Pounce accepts the connection and can send the first part of the response while Python is still working on the rest.", source = "pounce", example = "/posts/pounce-free-threading-asgi-server/", label = "Meet the workers" },
-  { name = "Zoomies", layer = "QUIC and HTTP/3", story = "To see what happens beneath a request, I built a way to step through a conversation between two endpoints. The example runs a client and a server in memory.", source = "zoomies", example = "https://github.com/lbliii/zoomies/blob/main/examples/client_server.py", label = "Trace a request" },
+  { name = "Zoomies", layer = "QUIC and HTTP/3", story = "Zoomies implements QUIC and HTTP/3 in Python without handling network I/O itself. The example runs a client and a server in memory.", source = "zoomies", example = "https://github.com/lbliii/zoomies/blob/main/examples/client_server.py", label = "Trace a request" },
   { name = "Chirp", layer = "Web framework", story = "When you open a thread, you need the whole page. When a reply arrives, you only need the new post. Chirp can serve both from named blocks in the same Kida template.", source = "chirp", example = "/posts/chirp-kida-ast-driven-partial-rendering/", label = "Follow a partial update" },
   { name = "Milo", layer = "Commands and agents", story = "I can write one typed Python function and give it to a person at a terminal and an agent using MCP. Milo derives both interfaces from the function signature.", source = "milo-cli", example = "https://github.com/lbliii/milo-cli/tree/main/examples/greet", label = "Try a first command" },
   { name = "Plume", layer = "Interactive pages", story = "A page’s data, layout and interactions live together in a .plume file. This map is one of those pages. Its project lists supply the counts you saw on the homepage.", source = "plume", example = "https://lbliii.github.io/plume/gallery.html", label = "Browse the gallery" },
@@ -64,7 +64,6 @@ value = [
   <header class="atlas-head" id="map">
     <p class="kicker">An open-source roadmap</p>
     <h1>{{ page.title }}<span>.</span></h1>
-    <p>What if building an application could be as simple as writing a document?</p>
   </header>
   <nav class="islands" aria-label="Roadmap chapters">
     <img src="/assets/bengal-atlas.jpg" width="2172" height="724" fetchpriority="high" alt="A route from a library on an open book through an observatory city to a mountain summit.">
@@ -83,7 +82,6 @@ value = [
     <div>
       <p class="kicker">01 / Built</p>
       <h2>Publish a page</h2>
-      <p>I started with a writer’s question. What happens between saving a sentence and seeing it in a browser?</p>
       <p>Bengal built the first version of my blog. Today Furatena turns these field notes into a static site. I also use it to publish live documentation from the same kind of source files.</p>
       <a class="story-link" href="/posts/the-vertical-stack-thesis/">Why I built the stack →</a>
     </div>
@@ -93,7 +91,7 @@ value = [
     <div>
       <p class="kicker">02 / Built</p>
       <h2>Build an app</h2>
-      <p>Put a reply box under that sentence and someone else can write back. How do I get their words onto your screen without disturbing the paragraph you’re typing?</p>
+      <p>An app lets other people write back, and it can show their reply without redrawing the rest of the page.</p>
       <p>Plume keeps the page and its interactions in one file. Chirp can update just the part that changed. With Perch, Chirp’s macOS toolkit, I can put that app on the desktop.</p>
       <a class="story-link" href="https://github.com/lbliii/elbysodic">Explore Elbysodic, a home for writers ↗</a>
     </div>
