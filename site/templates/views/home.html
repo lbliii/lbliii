@@ -4,24 +4,106 @@
   <section class="hero">
     <div class="intro">
       <p class="kicker">Lawrence Lane</p>
-      <h1>I’m rebuilding<br> the web stack<br> in <span>Python.</span></h1>
+      <h1>I build docs and tools that AI agents can <span>actually use.</span></h1>
       <div class="bio">{{ node | doc_body }}</div>
-      <a class="button" href="/stack/">Explore the stack <span aria-hidden="true">↗</span></a>
-      <a class="more" href="/about/">About me <span aria-hidden="true">→</span></a>
+      <a class="button" href="#featured">See the work <span aria-hidden="true">↓</span></a>
+      <a class="more" href="#about">About &amp; contact <span aria-hidden="true">→</span></a>
     </div>
     <img class="orbit" src="/assets/orbit.png" width="1536" height="1024" fetchpriority="high" alt="An engraved Bengal cat leaps across a vermilion sun.">
   </section>
-  {% include "stack.html" %}
+
+  <section class="shelf featured" id="featured" aria-labelledby="featured-title">
+    <div class="section-head"><h2 id="featured-title">Docs &amp; tools for agents</h2><a href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
+    <article class="spotlight">
+      <div class="spotlight-copy">
+        <i>01 / CLAUDE &amp; MCP</i>
+        <h3><a href="https://mcportal.lol">MCPortal ↗</a></h3>
+        <p>An MCP server with an MCP Apps UI that renders inline inside Claude (desktop, web, and Claude Code), Codex, and any MCP host that supports apps. Point it at a GitHub repo, a docs site, or an <code>llms.txt</code> and the docs open in a clean reader right in the chat, so your agent reads the same page alongside you. Supports sharing and following public Spaces, and self-hosts on Railway.</p>
+        <div class="spotlight-links">
+          <a class="button" href="https://mcportal.lol">Open mcportal.lol <span aria-hidden="true">↗</span></a>
+          <a href="https://mcportal.lol/mcp">Hosted MCP ↗</a>
+          <a href="https://mcportal.lol/site/launch.mp4">22-sec demo ↗</a>
+          <a href="https://github.com/lbliii/mcportal">GitHub ↗</a>
+        </div>
+      </div>
+      <figure class="spotlight-media">
+        <video controls playsinline preload="metadata" poster="https://mcportal.lol/site/launch.jpg">
+          <source src="https://mcportal.lol/site/launch.mp4" type="video/mp4">
+          <a href="https://mcportal.lol/site/launch.mp4">Watch the 22-second MCPortal demo</a>.
+        </video>
+        <figcaption>22-second tour: a reading room opens inside a chat (<a href="https://mcportal.lol/site/launch.mp4">direct video ↗</a>).</figcaption>
+      </figure>
+    </article>
+    <div class="trio duo">
+      <a href="https://github.com/lbliii/furatena"><i>02 / DOCS FOR AGENTS</i><h3>Furatena ↗</h3><p>One build turns Markdown in Git into human-browsable pages, clean Markdown copies for AI tools, <code>search.json</code>, and <code>catalog.json</code>. Includes MCP agent workflows, RBAC editions, and a Railway template—and powers this site plus Kida, Rosettes, and Milo.</p></a>
+      <a href="https://github.com/lbliii/plume"><i>03 / TYPED PAGES</i><h3>Plume ↗</h3><p>A typed single-file page format for Python (<code>plume-pages</code> on PyPI) that keeps data, Kida layout, and interactions together. <code>plume check</code> validates data before rendering, and <code>plume review</code> traces an edit to the exact routes it changes.</p></a>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Day job · 2024–present</p>
+        <h2 id="work-title">NVIDIA — Senior Content Engineer, AI and Automation</h2>
+      </div>
+      <a href="/resume/">Full résumé <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="work-grid">
+      <div class="work-col">
+        <i>01 / THE PROBLEM</i>
+        <h3>Keeping docs accurate at scale</h3>
+        <p>Developer docs teams have to maintain hundreds of technical sites against fast-moving codebases and migrate legacy platforms without letting AI-generated edits slip past engineering review.</p>
+      </div>
+      <div class="work-col">
+        <i>02 / WHAT I BUILT</i>
+        <h3>Agents, evals &amp; MCP routing</h3>
+        <ul>
+          <li><strong><a href="https://docs.nvidia.com/docsfab/about">DocsFab ↗</a></strong> — a TypeScript agent that drafts documentation against source code, with an independent pre-merge review workflow for agent-written changes.</li>
+          <li><strong>DocsFab Bench</strong> — an evaluation harness measuring accuracy, unnecessary edits, and cost per run.</li>
+          <li><strong>Python MCP router &amp; skill library</strong> — shared research, drafting, and review skills plus an MCP router that directs coding agents to the right skill version.</li>
+        </ul>
+        <!-- TODO(Lawrence): Add 1-2 shareable DocsFab Bench metrics here if approved for public display (e.g., accuracy rate, unnecessary-edit reduction, or cost per run). -->
+      </div>
+      <div class="work-col">
+        <i>03 / THE RESULT</i>
+        <h3>100+ sites &amp; team adoption</h3>
+        <ul>
+          <li>Agent skills helped migrate <strong>100+ legacy docs sites</strong> to Fern; I migrated <strong>5+ directly</strong>, including <a href="https://github.com/NVIDIA-NeMo/DataDesigner/pull/581">NeMo DataDesigner ↗</a>.</li>
+          <li>Coached <strong>4 writers</strong> on using the shared skill library in daily workflows.</li>
+          <li>Used adoption data and cost estimates to advise leadership on tooling investments.</li>
+        </ul>
+        <!-- TODO(Lawrence): Add any shareable migration time-saved or adoption percentage numbers here if approved. -->
+      </div>
+    </div>
+  </section>
+
   <section class="latest" aria-labelledby="latest">
     <div class="section-head"><h2 id="latest">Field notes</h2><a href="/posts/">All writing <span aria-hidden="true">→</span></a></div>
     {% include "recent.html" %}
   </section>
-  <section class="shelf">
-    <div class="section-head"><h2>From the workbench</h2><a href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
-    <div class="trio">
-      <a href="https://github.com/lbliii/furatena"><i>01 / PUBLISHING</i><h3>Furatena ↗</h3><p>A content publisher that builds this site from Markdown and powers live documentation apps.</p></a>
-      <a href="https://github.com/lbliii/pounce"><i>02 / PYTHON</i><h3>Pounce ↗</h3><p>An ASGI server that can run its workers as threads in one process on free-threaded Python.</p></a>
-      <a href="https://github.com/lbliii/elbysodic"><i>03 / STORYTELLING</i><h3>Elbysodic ↗</h3><p>A forum for building fictional worlds with other people, one post at a time.</p></a>
+
+  {% include "stack.html" %}
+
+  <section class="shelf side-projects" id="side-projects" aria-labelledby="side-projects-title">
+    <div class="section-head"><h2 id="side-projects-title">Side projects</h2><a href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
+    <div class="trio duo">
+      <a href="https://github.com/lbliii/elbysodic"><i>01 / STORYTELLING</i><h3>Elbysodic ↗</h3><p>A forum for building fictional worlds with other people, one post at a time.</p></a>
+      <a href="https://lbeezr.com/"><i>02 / iOS GAMES</i><h3>lbeezr ↗</h3><p>My independent game studio building arcade games for iPhone and iPad with SwiftUI and SpriteKit, including Tumble Trek and Jelly Jaunt.</p></a>
+    </div>
+  </section>
+
+  <section class="about-home" id="about" aria-labelledby="about-title">
+    <div class="section-head"><h2 id="about-title">About &amp; contact</h2><a href="/about/">More about me <span aria-hidden="true">→</span></a></div>
+    <div class="about-grid">
+      <p>I have <strong>9+ years</strong> in developer documentation and live in New York. Today I’m a Senior Content Engineer for AI and Automation at NVIDIA. Earlier I built HPE’s first <a href="https://github.com/pachyderm/docs/tree/main/ask-docs">RAG docs assistant</a> with LangChain and Pinecone, owned documentation engineering at Pachyderm, and led developer docs strategy at Bolt Financial.</p>
+      <div class="contact-links">
+        <a class="button" href="/resume/">Résumé <span aria-hidden="true">→</span></a>
+        <a href="https://www.linkedin.com/in/mrlawrencelane/">LinkedIn ↗</a>
+        <a href="https://github.com/lbliii">GitHub ↗</a>
+        <a href="/contact/">Contact →</a>
+        <!-- TODO(Lawrence): Add a direct mailto: email link here so recruiters can reach you in one click. -->
+        <!-- TODO(Lawrence): Add a direct PDF résumé link here once you upload or export a PDF file. -->
+      </div>
     </div>
   </section>
 </div>

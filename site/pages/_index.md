@@ -1,5 +1,5 @@
 ---
-title: Lawrence Lane — Documentation Engineering & Open Source
-description: I’m Lawrence Lane, a technical writer rebuilding the web stack in Python. Explore the Bengal Project, from a Markdown parser to interactive apps.
+title: Lawrence Lane — AI Tooling & Documentation Engineering
+description: I build docs and tools that AI agents can actually use—MCPortal, DocsFab at NVIDIA, Furatena, Plume, and the Bengal Project.
 ---
-I’m LB, a technical writer and docs engineer in New York. I wanted to know how a sentence gets from my editor to your browser. I ended up writing a web server.
+I’m LB, a Senior Content Engineer for AI and Automation at NVIDIA in New York. I build documentation platforms, MCP servers, and agent workflows so humans and AI agents can read, check, and ship docs together.

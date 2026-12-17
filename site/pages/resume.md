@@ -6,6 +6,8 @@ description: Lawrence Lane, Senior Content Engineer at NVIDIA. Documentation pla
 
 New York City area · [LinkedIn](https://www.linkedin.com/in/mrlawrencelane/) · [GitHub](https://github.com/lbliii)
 
+<!-- TODO(Lawrence): Add your direct email address and/or a PDF résumé download link here if desired. -->
+
 ## Experience
 
 ### NVIDIA *2024–present*
@@ -53,7 +55,9 @@ I built and maintain a [stack for free-threaded Python](/stack/). **[Bengal](htt
 
 **[Furatena](https://furatena-production.up.railway.app/)** turns Markdown into static sites, live documentation apps and a catalog for AI tools. It [publishes this portfolio](https://github.com/lbliii/lbliii/blob/main/SITE.md).
 
-**[MCPortal](https://mcportal.lol/)** lets you follow feeds, clip articles, and share them inside an AI assistant.
+**[MCPortal](https://mcportal.lol/)** is an MCP server with an MCP Apps UI that renders inline in Claude, Codex, and other MCP hosts, opening GitHub repos, docs sites, and `llms.txt` inside the chat.
+
+**[Plume](https://github.com/lbliii/plume)** ([`plume-pages`](https://pypi.org/project/plume-pages/) on PyPI) is a typed single-file page format where `plume check` validates data before rendering and `plume review` traces an edit to the routes it changes.
 
 **[Showrun](https://github.com/lbliii/showrun)** turns agent sessions into walkthroughs you can replay and embed.
 
