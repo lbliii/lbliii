@@ -2,6 +2,8 @@
 title: Projects
 description: MCP servers, docs-for-agents publishing tools, a free-threaded Python web stack, and side projects.
 ---
+Looking for a fix? [Troubleshoot a Python docs build](/python-docs-troubleshooting/) or [trace a Python web request](/python-web-troubleshooting/).
+
 ## AI & docs for agents
 
 - [Orrery](https://github.com/lbliii/orrery) A catalog of MCP tools at [orrery.lol](https://orrery.lol/). Agents can search by task, compare prices, and call a tool directly. [Follow a World Time call](https://orrery.lol/how-it-works) to see how a signed receipt lets you check who signed a result and whether it changed.

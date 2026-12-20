@@ -14,6 +14,8 @@ I built [Orrery](https://orrery.lol/) so agents can find and call MCP tools with
 
 I use [Furatena](https://github.com/lbliii/furatena) to generate static sites like [this portfolio](https://lbliii.github.io/lbliii/) and publish live documentation apps. [Plume](https://github.com/lbliii/plume) keeps a page’s data, layout and interactions together. [Perch](https://github.com/lbliii/chirp/tree/main/desktop) brings Chirp apps to macOS.
 
+When a page breaks, start with the symptom. [Check the documentation build](https://lbliii.github.io/lbliii/python-docs-troubleshooting/) or [trace the web request](https://lbliii.github.io/lbliii/python-web-troubleshooting/).
+
 ## Off the clock
 
 I like building places where people can [write stories together](https://github.com/lbliii/elbysodic), [watch painted worlds move](https://github.com/lbliii/ambiance-studio), and [browse the web from inside an agent](https://github.com/lbliii/mcportal).
