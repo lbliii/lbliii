@@ -1,10 +1,12 @@
-"""Reading notes for one recorded benchmark run. All chart values come from results.json."""
+"""Reading notes for two runs. Chart values come from the recorded JSON files."""
 from dataclasses import dataclass
 from statistics import median
 from pathlib import Path
 import json
 
 DATA = json.loads(Path(__file__).with_name("research").joinpath("results.json").read_text())
+
+REPEAT = json.loads(Path(__file__).with_name("research").joinpath("repeat.json").read_text())
 
 @dataclass(frozen=True)
 class Study:
@@ -20,16 +22,16 @@ class Study:
     ref: str
     reference: str
 
-def memory():
+def memory(data=DATA):
     for n in [1, 2]:
         for name in ("uvicorn", "pounce"):
-            runs = [x for x in DATA["memory"] if x["workers"] == n and x["server"] == name]
+            runs = [x for x in data["memory"] if x["workers"] == n and x["server"] == name]
             yield (f"{name.title()} · {n} worker" + ("s" if n > 1 else ""),
                    [x["rss_mib"] for x in runs])
 
-def times(names, both=False):
+def times(names, both=False, data=DATA):
     for name in names:
-        for run in DATA["runs"]:
+        for run in data["runs"]:
             if run["gil"] and not both:
                 continue
             for threads in ([1, 2] if both else [1]):
@@ -40,8 +42,8 @@ def times(names, both=False):
                 yield label, [s["us_per_call"] for s in run["samples"]
                               if s["engine"] == name and s["threads"] == threads]
 
-def charts(rows):
-    ceiling=max(median(values) for label, values in rows)
+def charts(rows, ceiling=None):
+    ceiling=ceiling or max(median(values) for label, values in rows)
     return [dict(label=label, value=f"{median(values):,.2f}", low=f"{min(values):,.2f}",
                  high=f"{max(values):,.2f}", width=round(100*median(values)/ceiling,2))
             for label,values in rows]
@@ -77,10 +79,32 @@ STUDIES = {
     "python-free-threading": Study(
         "Python 3.14 free-threading benchmark",
         "Compare one and two threads with and without the GIL on the same Python build. Measure Markdown parsing, rendering and syntax highlighting.",
-        "Adding a second thread reduced elapsed time per item for Patitas and Kida with the GIL off. Rosettes took longer on this short input. A second thread also helped some GIL-on samples, so the difference cannot be attributed to lock removal alone.",
+        "In the first run, adding a second thread reduced elapsed time per item for Patitas and Kida with the GIL off. Rosettes took longer on this short input. The repeat reversed the Rosettes result, so the first run alone cannot tell us whether a second thread helps this workload.",
         "Microseconds per item",list(times(["Patitas","Kida","Rosettes"], True)),
         "Use fresh Python 3.14t processes, first with PYTHON_GIL=0 and then with PYTHON_GIL=1. Check the runtime flag in each. Divide a fixed batch evenly across one or two executor threads. Measure elapsed time including scheduling and divide by total operations. Each row shows five warmed samples. Batches contain 200 parses of eight Markdown sections, 1,600 list renders or 100 Python highlights.",
         "Compare rows for the same task. These are throughput measurements expressed as time per item. They cannot predict individual request latency. The order of GIL modes and thread counts was fixed. CPU scheduling, warm caches and other processes can affect these short runs. Both modes use the free-threaded interpreter build.",
         "patitas","Inspect a Markdown document tree",
         "https://docs.python.org/3/howto/free-threading-python.html", "Python’s free-threading guide"),
+}
+
+
+def paired_charts(slug):
+    first = STUDIES[slug].rows
+    if slug == "uvicorn-pounce-memory":
+        repeat = list(memory(REPEAT))
+    elif slug == "python-free-threading":
+        repeat = list(times(["Patitas", "Kida", "Rosettes"], True, REPEAT))
+    else:
+        repeat = list(times([name for name, _ in first], data=REPEAT))
+    if [name for name, _ in first] != [name for name, _ in repeat]:
+        raise ValueError("Incompatible workload labels")
+    scale = max(median(values) for _, values in first + repeat)
+    return charts(first, scale), charts(repeat, scale)
+
+
+OBSERVATIONS = {
+    "uvicorn-pounce-memory": "The ordering held. Uvicorn used less summed RSS at one worker and Pounce used less at two. The second two-worker medians were 131.12 MiB and 50.50 MiB respectively.",
+    "jinja-kida-rendering": "Both engines ran faster the second time. The ordering and the missing-name behavior held. The difference in rendering time narrowed considerably. A fixed speedup claim would hide that variation.",
+    "pygments-rosettes-highlighting": "The second run still favored Rosettes on this handler, but both times fell substantially. Changing languages or the shape of the code is a useful next experiment.",
+    "python-free-threading": "With the GIL off, Rosettes went from about 87 to 77 microseconds per item with two threads in the repeat. It had slowed down in the first run. Patitas and Kida improved with a second thread in both GIL-off runs, by different amounts.",
 }

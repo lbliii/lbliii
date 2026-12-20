@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from plume import Page
 from .catalog import BASE, LABS
-from .studies import DATA, STUDIES, charts
+from .studies import DATA, STUDIES, OBSERVATIONS, paired_charts
 
 ROOT = Path(__file__).parent
 GALLERY = "python-developer-tools"
@@ -16,7 +16,7 @@ REPORTS = "python-benchmarks"
 def render(template, **context):
     data = []
     for name, value in context.items():
-        kind = {"steps":"list[str]", "cards":"list[Card]", "rows":"list[Row]"}.get(name,"str")
+        kind = {"steps":"list[str]", "cards":"list[Card]", "rows":"list[Row]", "repeat":"list[Row]"}.get(name,"str")
         def encode(v):
             if isinstance(v, dict):
                 return "{" + ", ".join(f"{k} = {encode(x)}" for k, x in v.items()) + "}"
@@ -52,14 +52,15 @@ def prepare(page, templates):
         machine = (f"Recorded on macOS (Darwin {DATA['release']}, {DATA['machine']}, "
                    f"{DATA['cores']} physical cores) with CPython {DATA['python']}t.")
         packages = " · ".join(f"{k} {v}" for k,v in DATA["packages"].items())
+        first, repeat = paired_charts(slug)
         add(slug,s.title,s.description,render(
             "study", heading=s.title, date=DATA["utc"][:10], lead=s.lead, unit=s.unit,
-            rows=charts(s.rows), machine=machine, packages=packages, method=s.method,
+            rows=first, repeat=repeat, observation=OBSERVATIONS[slug], machine=machine, packages=packages, method=s.method,
             limit=s.limit, ref=s.ref, reference=s.reference, lab=LABS[s.lab].slug, prompt=s.prompt))
         cards.append(dict(name=LABS[s.lab].name if s.lab!="patitas" else "Python 3.14t",
                           slug=slug,heading=s.title,summary=s.description))
     title = "Python benchmarks with source and raw data"
-    intro = "How much memory does a second worker cost? When does a second thread help? Inspect one recorded run, then repeat it on your own machine."
+    intro = "How much memory does a second worker cost? When does a second thread help? Compare two runs on one machine, then try the same workloads on yours."
     add(REPORTS,title,intro,render("list",heading=title,intro=intro,other=GALLERY,
                                    cross="Try the examples",search="",cards=cards))
     view.write_text(view.read_text().replace("{% else %}", "".join(branches)+"{% else %}",1))
@@ -77,7 +78,8 @@ def assets(output):
     with ZipFile(target/"benchmarks.zip","w",ZIP_DEFLATED) as archive:
         for path in ["run.py","health.py","README.md"]:
             archive.write(ROOT/"research"/path,path)
-    shutil.copy(ROOT/"research/results.json",target)
+    for source in ("results.json", "repeat.json"):
+        shutil.copy(ROOT / "research" / source, target)
 
 def decorate(html):
     if 'id="page-root" class="lab' not in html:
