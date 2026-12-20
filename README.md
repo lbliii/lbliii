@@ -4,6 +4,10 @@ I'm LB, a technical writer and documentation engineer in New York. I build the t
 
 [Field notes](https://lbliii.github.io/lbliii/posts/) · [The Bengal Project](https://lbliii.github.io/lbliii/stack/) · [Projects](https://lbliii.github.io/lbliii/projects/) · [Résumé](https://lbliii.github.io/lbliii/resume/) · [LinkedIn](https://www.linkedin.com/in/mrlawrencelane/)
 
+## Tools for agents
+
+I built [Orrery](https://orrery.lol/) so agents can find and call MCP tools without installing each one. [Try World Time](https://orrery.lol/how-it-works) to see how to check a signed result, or [read the source](https://github.com/lbliii/orrery).
+
 ## From Markdown to a web page
 
 [Patitas](https://github.com/lbliii/patitas) parses the document. [Rosettes](https://github.com/lbliii/rosettes) highlights the code. [Kida](https://github.com/lbliii/kida) renders the templates. [Chirp](https://github.com/lbliii/chirp) handles the request and [Pounce](https://github.com/lbliii/pounce) serves it.

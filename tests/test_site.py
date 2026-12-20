@@ -69,6 +69,16 @@ class Profile(unittest.TestCase):
         note = next(PUBLIC.glob("posts/*/index.html"))
         self.assertIn('href="/lbliii/posts/" aria-current="location"', note.read_text())
 
+    def test_orrery_feature(self):
+        home = (PUBLIC / "index.html").read_text()
+        featured = home.split('id="featured"', 1)[1].split("</section>", 1)[0]
+        projects = (PUBLIC / "projects/index.html").read_text()
+        for page in (featured, projects):
+            self.assertIn('href="https://orrery.lol/"', page)
+            self.assertIn('href="https://github.com/lbliii/orrery"', page)
+            self.assertIn('href="https://orrery.lol/how-it-works"', page)
+        self.assertIn('src="/lbliii/assets/orrery.jpg"', featured)
+
     def test_bengal_directives_keep_both_examples(self):
         for end, close in ((":::", ":::"), (":::{/tab-item}", ":::{/tab-set}")):
             md = f":::{'{tab-set}'}\n:::{'{tab-item}'} One\nFirst\n{end}\n:::{'{tab-item}'} Two\nSecond\n{end}\n{close}"

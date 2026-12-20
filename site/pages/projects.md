@@ -4,11 +4,11 @@ description: MCP servers, docs-for-agents publishing tools, a free-threaded Pyth
 ---
 ## AI & docs for agents
 
+- [Orrery](https://github.com/lbliii/orrery) A catalog of MCP tools at [orrery.lol](https://orrery.lol/). Agents can search by task, compare prices, and call a tool directly. [Follow a World Time call](https://orrery.lol/how-it-works) to see how a signed receipt lets you check who signed a result and whether it changed.
 - [MCPortal](https://github.com/lbliii/mcportal) An MCP server with an MCP Apps UI ([mcportal.lol](https://mcportal.lol), hosted at [mcportal.lol/mcp](https://mcportal.lol/mcp)) that renders inline in Claude, Codex, and other MCP hosts. Opens GitHub repos, docs sites, and `llms.txt` inside the chat, with sharing, following, and Railway self-hosting.
 - [Furatena](https://github.com/lbliii/furatena) A Python docs-for-agents publisher. One build produces human-browsable pages, clean Markdown copies for tools, `search.json`, and `catalog.json`, with MCP agent workflows, RBAC editions, and a Railway template. Powers this site plus Kida, Rosettes, and Milo.
 - [Plume](https://github.com/lbliii/plume) A typed single-file page format ([`plume-pages`](https://pypi.org/project/plume-pages/) on PyPI) that keeps data, Kida layout, and interactions together. `plume check` validates data before rendering; `plume review` traces an edit to the routes it changes.
 - [Showrun](https://github.com/lbliii/showrun) Turn an agent’s run into a walkthrough another person can watch and learn from.
-- [Orrery](https://github.com/lbliii/orrery) A way to point an agent at a skill without installing it.
 - [Pidge](https://github.com/lbliii/pidge) Mail, a calendar, and a wall of notes for an agent.
 
 ## The Python stack
