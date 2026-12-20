@@ -1,0 +1,10 @@
+site:
+  name: Field manual
+  description: A short handbook
+mounts:
+  - id: manual
+    label: Handbook
+    content_root: content
+    default: true
+    extensions: [.md]
+    format_map: {.md: patitas-markdown}

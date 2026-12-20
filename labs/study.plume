@@ -1,0 +1,37 @@
+@plume 1
+title = "Measurement"
+@data
+[types.Row]
+label = "str"
+value = "str"
+low = "str"
+high = "str"
+width = "float"
+# FIELDS
+@layout
+<article id="page-root" class="lab study">
+  <div class="crumb"><a href="/python-benchmarks/">← Python benchmarks</a> / {{ date }}</div>
+  <h1>{{ heading }}</h1>
+  <p class="lead">{{ lead }}</p>
+  <figure class="plot">
+    <figcaption>{{ unit }} · median and range</figcaption>
+    {% for row in rows %}
+      <div class="measure"><span>{{ row.label }}</span><b>{{ row.value }}</b>
+        <div class="track"><div style="width:{{ row.width }}%"></div></div>
+        <small>{{ row.low }} – {{ row.high }}</small>
+      </div>
+    {% end %}
+    <p>Bars show medians from zero. The range below each value spans the smallest and largest sample.</p>
+  </figure>
+  <section class="walk"><h2>What we measured</h2><p>{{ method }}</p><p>{{ machine }}</p><p class="versions">{{ packages }}</p></section>
+  <section class="walk"><h2>Where the comparison stops</h2><p>{{ limit }}</p>
+    <p><a href="{{ ref }}">{{ reference }} ↗</a></p></section>
+  <section class="walk"><h2>Repeat the experiment</h2>
+    <p>Download and unzip the suite. Inside the folder, run all four experiments with uv on macOS or Linux. The script starts temporary loopback servers, stops them and writes results.json in the current folder. Save your earlier results first.</p>
+    <pre><code>PYTHON_GIL=0 uv run --python 3.14t run.py</code></pre>
+    <div class="actions"><a class="primary" href="/assets/labs/benchmarks.zip" download>Download suite ↓</a>
+      <a href="/assets/labs/results.json" download>Raw samples (JSON) ↓</a>
+      <a href="https://github.com/lbliii/lbliii/tree/main/labs/research">Source ↗</a></div>
+  </section>
+  <div class="nextlab"><a href="/{{ lab }}/">{{ prompt }} →</a><a href="/python-developer-tools/">Browse Python examples →</a></div>
+</article>

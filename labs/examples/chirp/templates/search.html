@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fruit search</title>
+</head>
+<body><main>
+  <form method="get" action="/search" hx-get="/search"
+        hx-trigger="submit, input changed delay:250ms" hx-target="#results"
+        hx-swap="outerHTML">
+    <label>Fruit <input name="q" type="search" value="{{ query }}"></label>
+    <button>Find</button>
+  </form>
+  {% block results %}
+  <ul id="results" aria-live="polite">
+    {% for item in items %}<li>{{ item }}</li>{% else %}<li>No matches</li>{% end %}
+  </ul>
+  {% endblock %}
+</main></body>
+</html>

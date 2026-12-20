@@ -22,6 +22,7 @@ from plume import Page
 
 from figures import render_figures
 from cards import ShareCards
+from labs import publish as labs
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
@@ -88,6 +89,7 @@ def prepare(app, drafts):
 
     # Orbit provides the site shell. Keep rendered Plume content literal
     # when Furatena compiles the surrounding Kida templates.
+    labs.prepare(page, app / "templates")
     atlas = Page.load(SITE / "bengal.plume")
     page("stack", atlas.title, atlas.document.meta.description, "")
     for name, html in (("atlas", atlas.render()), ("progress", atlas.render_block("progress"))):
@@ -322,12 +324,13 @@ def build(drafts):
         # Pages serves this at the missing URL, including deeply nested paths.
         (output / "404.html").write_text(static_html((export / "404.html").read_text()))
         # Publish only the portfolio routes. The static reader needs no Chirp runtime.
+        labs.assets(output)
         cards = ShareCards(output / "assets")
         for slug, title in titles.items():
             target = output / slug / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             html = (export / slug / "index.html").read_text()
-            html = static_html(html)
+            html = labs.decorate(static_html(html))
             if drafts:
                 html = html.replace(
                     "<head>", '<head><meta name="robots" content="noindex">'

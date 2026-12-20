@@ -1,0 +1,724 @@
+{
+  "utc": "2026-12-20T20:34:36.740178+00:00",
+  "python": "3.14.8",
+  "system": "Darwin",
+  "release": "27.2.0",
+  "machine": "arm64",
+  "cores": 12,
+  "packages": {
+    "psutil": "7.2.2",
+    "uvicorn": "0.58.0",
+    "bengal-pounce": "0.11.2",
+    "jinja2": "3.1.6",
+    "kida-templates": "0.16.1",
+    "pygments": "2.21.0",
+    "rosettes": "0.2.1",
+    "patitas": "0.7.0"
+  },
+  "memory": [
+    {
+      "server": "uvicorn",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 42.875
+    },
+    {
+      "server": "pounce",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 51.375
+    },
+    {
+      "server": "uvicorn",
+      "workers": 2,
+      "responders": 2,
+      "processes": 4,
+      "rss_mib": 132.375
+    },
+    {
+      "server": "pounce",
+      "workers": 2,
+      "responders": 2,
+      "processes": 1,
+      "rss_mib": 50.625
+    },
+    {
+      "server": "pounce",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 44.578
+    },
+    {
+      "server": "uvicorn",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 36.125
+    },
+    {
+      "server": "pounce",
+      "workers": 2,
+      "responders": 2,
+      "processes": 1,
+      "rss_mib": 50.594
+    },
+    {
+      "server": "uvicorn",
+      "workers": 2,
+      "responders": 2,
+      "processes": 4,
+      "rss_mib": 132.469
+    },
+    {
+      "server": "uvicorn",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 36.109
+    },
+    {
+      "server": "pounce",
+      "workers": 1,
+      "responders": 1,
+      "processes": 1,
+      "rss_mib": 44.625
+    },
+    {
+      "server": "uvicorn",
+      "workers": 2,
+      "responders": 2,
+      "processes": 4,
+      "rss_mib": 132.438
+    },
+    {
+      "server": "pounce",
+      "workers": 2,
+      "responders": 2,
+      "processes": 1,
+      "rss_mib": 50.562
+    }
+  ],
+  "runs": [
+    {
+      "gil": false,
+      "samples": [
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 29.815
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 14.819
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 863.862
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 390.932
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 745.356
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 19.947
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1380.873
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 227.688
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 665.931
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 69.698
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1896.364
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 227.54
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 569.172
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 131.886
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 37.2
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 246.426
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 840.737
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 45.669
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 38.576
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1666.564
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 773.148
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 62.954
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 36.385
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1264.536
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 360.32
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 35.985
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 69.181
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 1251.978
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 291.361
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 353.962
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 12.471
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 1481.093
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 146.208
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 372.797
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 28.734
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 1231.679
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 318.541
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 561.934
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 46.599
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 35.781
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 348.827
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 464.287
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 22.986
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 14.785
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 813.229
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 269.704
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 61.436
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 22.786
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 1267.683
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 155.342
+        }
+      ],
+      "missing_name": {
+        "Jinja2": "Rendered without raising",
+        "Kida": "UndefinedError"
+      }
+    },
+    {
+      "gil": true,
+      "samples": [
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 27.447
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 17.444
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1009.723
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 188.575
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 593.143
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 36.154
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1255.997
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 186.097
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 596.362
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 41.672
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1260.354
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 374.967
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 560.48
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 28.349
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 35.66
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 377.05
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 819.937
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 36.315
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 27.114
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1415.983
+        },
+        {
+          "engine": "Patitas",
+          "threads": 1,
+          "calls": 200,
+          "us_per_call": 553.804
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 46.105
+        },
+        {
+          "engine": "Kida",
+          "threads": 1,
+          "calls": 1600,
+          "us_per_call": 23.284
+        },
+        {
+          "engine": "Pygments",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 1248.2
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 1,
+          "calls": 100,
+          "us_per_call": 177.433
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 25.929
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 20.596
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 867.883
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 134.705
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 405.876
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 16.401
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 861.692
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 217.01
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 338.264
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 26.53
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 783.265
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 282.531
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 386.489
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 21.557
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 17.239
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 258.219
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 396.351
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 22.499
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 20.683
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 840.163
+        },
+        {
+          "engine": "Patitas",
+          "threads": 2,
+          "calls": 200,
+          "us_per_call": 402.395
+        },
+        {
+          "engine": "Jinja2",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 39.625
+        },
+        {
+          "engine": "Kida",
+          "threads": 2,
+          "calls": 1600,
+          "us_per_call": 12.656
+        },
+        {
+          "engine": "Pygments",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 1060.754
+        },
+        {
+          "engine": "Rosettes",
+          "threads": 2,
+          "calls": 100,
+          "us_per_call": 186.24
+        }
+      ],
+      "missing_name": {
+        "Jinja2": "Rendered without raising",
+        "Kida": "UndefinedError"
+      }
+    }
+  ]
+}

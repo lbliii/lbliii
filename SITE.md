@@ -9,6 +9,7 @@ Use uv and free-threaded CPython 3.14. From the repository root run
 ```sh
 export PYTHON_GIL=0
 uv sync --locked --python 3.14t
+npm ci --prefix labs --ignore-scripts --no-audit --no-fund
 uv run --locked python build.py --drafts
 ```
 
