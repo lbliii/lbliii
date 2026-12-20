@@ -69,13 +69,17 @@ footer span a,.prose a{text-decoration:underline;text-decoration-thickness:1px;t
 .prose>p:first-child>em:only-child{font:14px/1.6 var(--mono);color:var(--muted)}
 .projects,.posts{max-width:940px}
 .posts .prose ul,.projects .prose ul{list-style:none;padding:0}
-.posts .prose li,.projects li{display:grid;grid-template-columns:155px auto;gap:14px;border-bottom:1px solid var(--line);padding:15px 0;align-items:baseline}
+.posts .prose li,.projects li{border-bottom:1px solid var(--line);padding:15px 0}
+.posts .prose li{display:grid;grid-template-columns:155px auto;gap:14px;align-items:baseline}
 .posts .prose code{background:none;padding:0}
-.posts .prose a,.projects li a{text-decoration:none;color:var(--ink);font:520 25px/1.25 var(--serif);letter-spacing:-.025em}
+.posts .prose a,.projects li>a:first-child{text-decoration:none;color:var(--ink);font:520 25px/1.25 var(--serif);letter-spacing:-.025em}
 .posts .prose a:hover,.projects li a:hover{color:var(--rust);text-decoration:underline}
 .projects li,.projects .prose p{font:18px/1.5 Outfit,sans-serif}
-.projects li{grid-template-columns:215px auto}
-.projects li a:after{content:" ↗";color:var(--rust);font:16px Outfit}
+/* Keep links and code in the description in normal text flow. */
+.projects li{display:flow-root;padding-left:229px}
+.projects li>a:first-child{float:left;width:215px;margin-left:-229px}
+.projects li>a:not(:first-child){text-decoration:underline;text-underline-offset:.16em}
+.projects li>a:first-child:after{content:" ↗";color:var(--rust);font:16px Outfit}
 /* Résumé */
 .resume .section-head{flex-wrap:wrap;gap:8px 20px;padding:0;border:0}
 .resume button{padding:0}
@@ -105,7 +109,9 @@ footer span a,.prose a{text-decoration:underline;text-decoration-thickness:1px;t
  .section-head{padding:24px 0 14px}.section-head a,.inner button{font-size:14px}
  .shelf{margin-top:38px}.trio,footer.wrap{display:block}.trio a{display:block}.trio h3{margin:10px 0}
  footer nav{margin-top:16px}.inner{margin-top:36px}.prose{font-size:20px}
- .posts .prose li,.projects li{grid-template-columns:auto;gap:4px}
+ .posts .prose li{grid-template-columns:auto;gap:4px}
+ .projects li{padding-left:0}
+ .projects li>a:first-child{float:none;display:block;width:fit-content;margin:0 0 4px}
 }
 @media(max-width:375px){.mast nav{gap:11px;font-size:14px}.more{margin-left:8px}.button{padding:12px}.mark img{width:27px}.mark{font-size:21px}}
 @media print{
