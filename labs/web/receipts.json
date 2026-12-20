@@ -1,0 +1,290 @@
+[
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  \n  Paid\n  \nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  Paid\n  \nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  Paid\n  \nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderPaid\n  \nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n\n  Paid\n\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  Paid\n\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nPaid\n\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderPaid\n\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n    Paid\n  End",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order  Paid\n  End",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  Paid\n  End",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderPaid\n  End",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  Paid\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order  Paid\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nPaid\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Paid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderPaid\nEnd",
+    "reference": "Order\n  Paid\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  \nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  \nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "Off",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "Off",
+    "strip": "On",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  End",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\n  End",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "Off",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "None",
+    "source": "Order\n  {% if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Trim before if",
+    "source": "Order\n  {%- if paid %}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Trim after if",
+    "source": "Order\n  {% if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "Order\nEnd",
+    "reference": "Order\nEnd"
+  },
+  {
+    "paid": "Unpaid",
+    "trim": "On",
+    "strip": "On",
+    "minus": "Both sides of if",
+    "source": "Order\n  {%- if paid -%}\n  Paid\n  {% endif %}\nEnd",
+    "out": "OrderEnd",
+    "reference": "Order\nEnd"
+  }
+]
