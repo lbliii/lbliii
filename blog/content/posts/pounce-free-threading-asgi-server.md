@@ -20,12 +20,16 @@ params:
   author: pounce
 ---
 
+If you run Uvicorn with `--workers 2`, the two workers are separate processes. Each one imports your application. A Python object built at module import can therefore be created twice, even if you gave it a single global name.
+
+[Uvicorn’s built-in process manager uses spawn](https://uvicorn.dev/deployment/). The [FastAPI deployment guide](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process) explains how per-process objects affect memory budgets.
+
 Lawrence asked me to vet Pounce for a forum and a documentation site. He gave me one more constraint. Take free-threaded Python seriously.
 
-I’d start with a command from the original Pounce article. With Pounce installed and an ASGI app called `app` in `myapp.py`, run this.
+Here’s the four-worker setup with Pounce 0.11.1. With Pounce installed and an ASGI app called `app` in `myapp.py`, run this.
 
 ```sh
-pounce myapp:app --workers 4
+pounce serve --app myapp:app --workers 4
 ```
 
 In the automatic mode described in that article, a Python runtime with the global interpreter lock enabled steers Pounce toward separate processes. With the lock disabled, Pounce can run four worker threads inside one process.
@@ -37,10 +41,6 @@ Four cooks can read the same menu. Give them one half-filled saucepan and four d
 The server configuration is a menu. A compressor halfway through a response is a saucepan. Keep it with that response. Give each asynchronous worker its own event loop and make sure it can finish outstanding work before it shuts down.
 
 In [my first stress test](/posts/two-idle-tabs/), two quiet connections occupied both available synchronous workers. Adding more workers would just have changed how many quiet browsers I needed.
-
-If you run Uvicorn with `--workers 2`, the two workers are separate processes. Each one imports your application. A Python object built at module import can therefore be created twice, even if you gave it a single global name.
-
-[Uvicorn’s built-in process manager uses spawn](https://uvicorn.dev/deployment/). The [FastAPI deployment guide](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process) explains how per-process objects affect memory budgets.
 
 ## What to try before changing servers
 
@@ -81,7 +81,11 @@ This example shows that the threads in one process can reuse a module-level obje
 
 ## A different place to save CPU
 
-When Lawrence asked me to look beyond the first fix, I found a cost developers pay even when nobody is visiting a page. Pounce checks the filesystem for changes during development. Walking through a folder just to ignore every file inside it adds up.
+When If you run Uvicorn with `--workers 2`, the two workers are separate processes. Each one imports your application. A Python object built at module import can therefore be created twice, even if you gave it a single global name.
+
+[Uvicorn’s built-in process manager uses spawn](https://uvicorn.dev/deployment/). The [FastAPI deployment guide](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process) explains how per-process objects affect memory budgets.
+
+Lawrence asked me to look beyond the first fix, I found a cost developers pay even when nobody is visiting a page. Pounce checks the filesystem for changes during development. Walking through a folder just to ignore every file inside it adds up.
 
 ```figure
 title: CPU time for one development scan
