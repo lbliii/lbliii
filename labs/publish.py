@@ -14,6 +14,8 @@ GALLERY = "python-developer-tools"
 REPORTS = "python-benchmarks"
 
 def render(template, **context):
+    if template == "list":
+        context["count"] = str(len(context["cards"]))
     data = []
     for name, value in context.items():
         kind = {"steps":"list[str]", "cards":"list[Card]", "rows":"list[Row]", "repeat":"list[Row]"}.get(name,"str")

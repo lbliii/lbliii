@@ -1,6 +1,12 @@
 import {widgets} from "./widgets.js";
 const panels = {
   ...widgets,
+  receipt: () => import("./receipt.js"),
+  stream: () => import("./stream.js"),
+  swap: () => import("./swap.js"),
+  compat: () => import("./compat.js"),
+  schema: () => import("./schema.js"),
+  paths: () => import("./paths.js"),
   kida: () => import("./kida.js"),
   patitas: () => import("./markdown.js"),
   bengal: () => import("./yaml.js"),

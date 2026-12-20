@@ -13,7 +13,7 @@ summary = "str"
   <h1>{{ heading }}</h1>
   <p class="lead">{{ intro }}</p>
   {% if search %}
-    <div class="searchlabs"><label>Find a tool or library<input data-filter type="search" placeholder="Try Markdown, htmx or Pounce"></label><span role="status" data-count>11 examples</span></div>
+    <div class="searchlabs"><label>Find a tool or library<input data-filter type="search" placeholder="Try Markdown, htmx or Pounce"></label><span role="status" data-count>{{ count }} examples</span></div>
   {% end %}
   <div class="gallery">
     {% for item in cards %}

@@ -21,6 +21,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --python 3.14t
       - run: npm ci --prefix labs --ignore-scripts --no-audit --no-fund
+      - run: node --test labs/troubleshooting.test.mjs
       - run: uv run --locked python build.py
       - run: uv run --locked python -m unittest discover -s tests
       - name: Audit search discovery

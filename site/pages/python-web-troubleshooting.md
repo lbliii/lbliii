@@ -15,13 +15,21 @@ Did the request return HTML?
 
 If an include raises `TemplateNotFound`, move a page and its badge together. [Check where Jinja looks for the badge](https://lbliii.github.io/kida/docs/tutorials/refactor-safe-templates/#why-jinja2-cannot-find-a-template-in-the-same-folder). If the badge renders but always says zero, [trace the assignment out of the loop](https://lbliii.github.io/kida/docs/syntax/control-flow/#why-a-jinja2-loop-counter-resets). Keep the two expected outputs as tests when [moving from Jinja to Kida](https://lbliii.github.io/kida/docs/tutorials/migrate-from-jinja2/).
 
+If the values are right but the spacing is wrong, [toggle the Jinja whitespace settings](/jinja-whitespace-visualizer/). Check the branch where the optional line disappears.
+
 ## The screenshot matches but a link test fails
 
 Inspect the link’s accessible name. A shared header can change that name on two pages without moving a pixel. [Review the same edit on both routes with Plume](https://lbliii.github.io/plume/docs/review/#why-a-screenshot-misses-an-accessible-name-change). Check both destinations before accepting the draft.
 
+If Playwright finds both the header and footer links, [scope the assertion to the banner](https://lbliii.github.io/plume/docs/review/#fix-a-playwright-strict-mode-violation-when-two-links-match).
+
 ## A direct visit loses the search form
 
 Open the results URL in a fresh tab. Compare that response to a request carrying `HX-Request`. If only the public server returns the same fragment twice, [check the cache and the two response headers](https://lbliii.github.io/chirp/docs/get-started/search/#why-the-search-form-disappears-behind-a-cache). Keep both requests when [porting a Flask view to Chirp](https://lbliii.github.io/chirp/docs/tutorials/coming-from-flask/).
+
+## A validation error arrives but the field stays blank
+
+[Replay a 422 swap](/htmx-response-simulator/). Check the version of htmx first. Then see if the target remains on the page after the first correction.
 
 ## Requests stall during a rollout
 
@@ -29,9 +37,13 @@ If the database runs out of connections while old and new workers overlap, [calc
 
 If you own the HTTP/3 transport and the server already produced the response, [follow a reply through the Zoomies queue](https://lbliii.github.io/zoomies/docs/tutorials/client-server/#why-the-http3-client-gets-no-response). A diagnostic read can take the very packets you meant to deliver.
 
+If no handshake completes, [test the asyncio return path](https://lbliii.github.io/zoomies/docs/tutorials/client-server/#diagnose-an-http3-handshake-timeout-with-asyncio). If all lines arrive together, [compare the proxy and client buffers](/asgi-streaming-debugger/).
+
 ## It only fails after packaging for macOS
 
 Look for the missing file in the PyInstaller plan. If it’s present, check which directory the app reads from when launched in Finder. [Compare two Perch build plans](https://lbliii.github.io/chirp/docs/quality/deployment/desktop/#why-pyinstaller-cannot-find-a-data-file) before rebuilding the app.
+
+When the file is present, [compare the paths used at launch](/pyinstaller-resource-paths/). Change the working directory and keep the bundle layout fixed.
 
 For missing content in the generated page itself, [check the documentation build](/python-docs-troubleshooting/).
 

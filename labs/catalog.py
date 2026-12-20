@@ -18,6 +18,54 @@ class Lab:
     study: str = ""
 
 LABS = {
+"receipt": Lab(
+        "Kida", "jinja-whitespace-visualizer", "Jinja2 whitespace visualizer",
+        "Why does a three-line receipt have two extra blank lines?",
+        "Turn on trim_blocks and lstrip_blocks one at a time. Then switch to an unpaid receipt.",
+        ("Order", "Paid when the condition holds", "End"),
+        "Indentation before a tag and the newline after it are separate characters. Turn on both settings to match the Kida receipt. Trimming both sides of the opening tag can join words you wanted on separate lines.",
+        "The browser uses saved outputs from Jinja2 and Kida for this template. Run the download to see both engines render every combination.",
+        "kida/docs/syntax/control-flow/#why-does-jinja2-leave-extra-blank-lines", "Trace a blank line in both templates"),
+    "stream": Lab(
+        "Pounce", "asgi-streaming-debugger", "ASGI streaming debugger for FastAPI",
+        "Why does StreamingResponse send three chunks at once?",
+        "Set the threshold to zero, then make the client wait for the entire body. Watch the first visible byte move.",
+        ("Three 100-byte chunks", "400-byte proxy threshold", "First output after 2 seconds"),
+        "The response ends before the simulated proxy fills its buffer. A client that reads the whole body produces the same delay even if the proxy forwards every chunk.",
+        "This timing model has no network latency, compression or flush timer. It never contacts your server. The Python example times three short lines directly from FastAPI on Pounce.",
+        "pounce/use-cases/streaming/#deploy-the-fastapi-stream-on-free-threaded-python", "Deploy the stream and compare routes"),
+    "swap": Lab(
+        "Chirp", "htmx-response-simulator", "htmx response and swap simulator",
+        "Why is the 422 message visible in the Network panel but missing from the form?",
+        "Keep the response fixed and change the policy to Chirp managed htmx 4. Then try replacing the target itself.",
+        ("Title loses focus", "422 with a length hint", "An empty error region"),
+        "The htmx 2 default skips the error response. Chirp’s managed htmx 4 policy allows this 422. An inner swap preserves the target for the next edit.",
+        "A model of one local HTML swap with a plain text message. Custom response rules, headers and out-of-band updates are outside this example. The Python download checks both server responses.",
+        "chirp/docs/build-apps/forms-data/forms-validation/#why-does-htmx-receive-a-422-but-show-no-validation-error", "Build the live title check"),
+    "compat": Lab(
+        "Patitas", "markdown-compatibility-checker", "Markdown compatibility checker",
+        "Will a code block stay inside a numbered list when you change Markdown parsers?",
+        "Delete the three leading spaces on each line of the fenced block. Then remove the table and compare again.",
+        ("A two-step guide", "Indented code in step one", "A table below the list"),
+        "Both parsers place the indented code inside the first step. The table shows where the dialects part ways. A CommonMark paragraph becomes a table in GFM mode.",
+        "This compares simplified block outlines from markdown-it and Marked. It omits inline formatting, raw HTML details and host-specific extensions. The download repeats the list check with Patitas and markdown-it-py.",
+        "patitas/docs/syntax/code/#why-does-a-markdown-code-block-break-my-numbered-list", "Keep highlighted code inside a step"),
+    "schema": Lab(
+        "Milo", "mcp-schema-validator", "MCP tool input schema validator",
+        "Will a host recognize the required name and optional flag in your MCP inputSchema?",
+        "Paste the inputSchema or a tool definition. Change the root type to array to see the object requirement.",
+        ("greet --name Ada", "name is required", "loud defaults to false"),
+        "A boolean switch needs a boolean value in the tool call. The string “true” can look identical in a form, yet it fails the argument check in the Python example.",
+        "Checks the object root and JSON Schema 2020-12 meta-schema. This does not fetch references, test arguments, or validate the full protocol. Run the download to check values against Milo’s emitted schema.",
+        "milo-cli/docs/build-clis/mcp/#check-the-command-before-connecting-a-host", "Test the CLI and the MCP call"),
+    "paths": Lab(
+        "Perch", "pyinstaller-resource-paths", "PyInstaller resource path debugger",
+        "Why can a Python app read sample.csv in a terminal but lose it when launched from Finder?",
+        "Choose Module directory. Next change the destination to data and try reading data/sample.csv.",
+        ("sample.csv at the data root", "Finder starts elsewhere", "The relative lookup misses"),
+        "The working directory can change between launches. Locate the read-only resource beside the bundled module and include any destination subdirectory in the lookup.",
+        "This compares paths for a top-level module in an example macOS app. It never opens files on your computer. The download creates a temporary layout and runs a Python module from another directory.",
+        "chirp/docs/quality/deployment/desktop/#why-is-my-pyinstaller-window-blank-when-the-source-app-works", "Check a packaged Chirp route"),
     "pounce": Lab(
         "Pounce", "asgi-worker-calculator", "ASGI worker and database pool calculator",
         "Can a rolling deploy exhaust your database even when steady traffic fits?",

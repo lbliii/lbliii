@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><title>New task</title></head>
+<body>
+  <label>Title
+    <input name="title" hx-get="/check" hx-trigger="blur"
+           hx-target="#errors" hx-swap="innerHTML" aria-describedby="errors">
+  </label>
+  <div id="errors" aria-live="polite">{% block feedback %}{{ message }}{% endblock %}</div>
+</body>
+</html>
