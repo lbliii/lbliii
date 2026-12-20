@@ -2,8 +2,10 @@
 
 from html import escape
 from math import isfinite
+from pathlib import Path
 import re
 
+from kida import Environment
 import yaml
 
 
@@ -45,6 +47,18 @@ def figure(source):
     spec = yaml.safe_load(source)
     title = escape(spec.pop("title"))
     note = escape(spec.pop("note", ""))
+    if "diagram" in spec:
+        diagram = spec.pop("diagram")
+        if spec or diagram not in ("shared-bookmark", "separate-bookmarks"):
+            raise ValueError(f"Unknown diagram or fields for {title}")
+        path = Path(__file__).parent / "site/templates/figures" / f"{diagram}.html"
+        markup = Environment().from_string(path.read_text(encoding="utf-8")).render()
+        return (
+            f'<figure class="field-figure"><figcaption>{title}</figcaption>'
+            + "".join(line.strip() for line in markup.splitlines())
+            + (f"<small>{note}</small>" if note else "")
+            + "</figure>"
+        )
     if "steps" in spec:
         style = "steps"
         rows = spec.pop("steps")

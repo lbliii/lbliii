@@ -1,0 +1,21 @@
+<div class="tab-fork" role="img" aria-label="Both readers use one catalog. Ada’s bookmark gives her an Install tab and Install heading. Ben’s gives him a Releases tab and Releases heading.">
+  <div class="tab-catalog">
+    <strong>One shared catalog</strong>
+    <span>Install</span><span>Releases</span>
+  </div>
+  <svg class="tab-branches" viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M200 0V17H98V40M200 17H302V40M93 34L98 40L103 34M297 34L302 40L307 34"/>
+  </svg>
+  <div class="tab-pair">
+    {% for name, page in [("Ada", "Install"), ("Ben", "Releases")] %}
+    <div>
+      <span class="tab-owner">{{ name }}’s bookmark</span>
+      <div class="tab-window">
+        <span class="tab-label">{{ page }}</span>
+        <strong>{{ page }}</strong>
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+    {% end %}
+  </div>
+</div>
