@@ -4,4 +4,10 @@ site:
   description: Building docs and tools that AI agents can use—MCP servers, agent skills, evaluation harnesses, and a free-threaded Python publishing stack.
 presentation:
   layout: vanilla
-mounts: mounts.yaml
+mounts:
+- id: notes
+  label: Field notes
+  content_root: content
+  default: true
+  extensions: [.md]
+  format_map: {.md: patitas-markdown}

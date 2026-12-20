@@ -1,8 +1,0 @@
-mounts:
-  - id: notes
-    label: Field notes
-    content_root: content
-    default: true
-    extensions: [".md"]
-    format_map:
-      ".md": patitas-markdown

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}{% if node %}{{ node.title }}{% if node.slug %} · Lawrence Lane{% end %}{% else %}Lawrence Lane{% end %}{% end %}</title>
   {% if node %}
   {% let canonical = "https://lbliii.github.io/lbliii/" ~ (node.slug ~ "/" if node.slug else "") %}
-  <title>{{ node.title }}{% if node.slug %} · Lawrence Lane{% end %}</title>
   <meta name="description" content="{{ node.description }}">
   <link rel="canonical" href="{{ canonical }}">
   <meta property="og:site_name" content="Lawrence Lane">
@@ -20,7 +20,7 @@
   <meta {% if tag.open_graph %}property{% else %}name{% end %}="{{ tag.field }}" content="{{ tag.value }}">
   {% end %}
   <!-- /export-card -->
-  {% else %}<title>Lawrence Lane</title>{% end %}
+  {% end %}
   <link rel="icon" href="/assets/cat.svg">
   <link rel="alternate" type="application/rss+xml" title="Field notes" href="/rss.xml">
   <link rel="stylesheet" href="/assets/site.css">
@@ -36,6 +36,8 @@
     <a href="/resume/">Résumé</a>
     <a class="gh" href="https://github.com/lbliii" aria-label="GitHub profile">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
+  {# Orbit publishes selected pages without the Vanilla search form. #}
+  {% block header_search %}{% end %}
 </header>
 <main id="main" class="wrap">{% block page_root %}{% end %}</main>
 <footer class="wrap"><span>Lawrence Lane · Built with <a href="https://github.com/lbliii/furatena">Furatena</a></span>
