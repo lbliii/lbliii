@@ -8,6 +8,7 @@ from email.utils import format_datetime
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import os
 import re
 import shutil
@@ -64,6 +65,10 @@ def legacy_markup(body):
         )
 
     return re.sub(r"^:::\{list-table\} (.+)\n([\s\S]*?)^:::$", table, body, flags=re.M)
+
+
+def tag_slug(tag):
+    return "tags/" + re.sub("[^a-z0-9]+", "-", tag.lower()).strip("-")
 
 
 def prepare(app, drafts):
@@ -131,11 +136,15 @@ def prepare(app, drafts):
         byline = (
             f'<div class="note-credit">{credit}<span>{byline_date}</span></div>\n\n'
         )
+        topics = " · ".join(
+            f'<a href="/{tag_slug(tag)}/">{escape(tag)}</a>' for tag in tags
+        )
+        related = f"\n\n<p>More on {topics}</p>\n" if topics else ""
         page(
             slug,
             data["title"],
             data["description"],
-            byline + render_figures(legacy_markup(body)),
+            byline + render_figures(legacy_markup(body)) + related,
             tags=tags,
             date=date.isoformat(),
         )
@@ -169,9 +178,8 @@ def prepare(app, drafts):
         introduction + listing(notes),
     )
     for tag in sorted({t for p in notes for t in p["tags"]}):
-        key = re.sub("[^a-z0-9]+", "-", tag.lower()).strip("-")
         page(
-            "tags/" + key,
+            tag_slug(tag),
             tag,
             "Articles tagged " + tag,
             listing([p for p in notes if tag in p["tags"]]),
@@ -272,7 +280,14 @@ def portfolio_card(html, slug, title):
     kind = "article" if slug.startswith("posts/") else "website"
     image = escape(f"{URL}/{slug + '/' if slug else ''}share.jpg")
     alt = escape(f"{title} · A Bengal cat leaps across a vermilion sun.")
-    return before + f'''<meta property="og:type" content="{kind}">
+    schema = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "WebPage" if slug else "WebSite",
+        "name": title,
+        "url": f"{URL}/{slug + '/' if slug else ''}",
+    }).replace("<", "\\u003c")
+    return before + f'''<script type="application/ld+json">{schema}</script>
+  <meta property="og:type" content="{kind}">
   <meta property="og:image" content="{image}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">

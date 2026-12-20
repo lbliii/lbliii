@@ -23,6 +23,11 @@ jobs:
       - run: npm ci --prefix labs --ignore-scripts --no-audit --no-fund
       - run: uv run --locked python build.py
       - run: uv run --locked python -m unittest discover -s tests
+      - name: Audit search discovery
+        run: |
+          python3 -I .github/discovery/test_audit.py
+          python3 -I .github/discovery/audit.py "dist/lbliii" https://lbliii.github.io/lbliii/ \
+            --baseline .github/discovery/baseline.json
       - name: Include Search Console verification in the Pages artifact
         run: |
           printf '%s\n' 'google-site-verification: google5f2426d7aeb66519.html' > "dist/lbliii/google5f2426d7aeb66519.html"
