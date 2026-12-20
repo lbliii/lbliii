@@ -5,12 +5,12 @@ description = "Lawrence Lane's portfolio and field notes"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "furatena==0.5.1",
+    "furatena==0.8.1",
     "pyyaml>=6",
     "pillow>=12",
     "fonttools>=4",
     "brotli>=1",
-    "plume-pages>=0.2,<0.4",
+    "plume-pages>=0.4,<0.5",
 ]
 
 [tool.uv]

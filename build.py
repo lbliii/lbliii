@@ -69,8 +69,7 @@ def prepare(app, drafts):
     content = app / "content"
     shutil.copytree(SITE / "pages", content)
     shutil.copytree(SITE / "templates", app / "templates")
-    for name in ("docs.yaml", "mounts.yaml"):
-        shutil.copy(SITE / name, app)
+    shutil.copy(SITE / "docs.yaml", app)
     titles = {}
     for source in sorted(content.glob("*.md")):
         slug = "" if source.stem == "_index" else source.stem
@@ -294,8 +293,8 @@ def build(drafts):
                 str(Path(sys.executable).with_name("fura")),
                 "--app-root",
                 str(app),
-                "export",
-                "--fresh",
+                "build",
+                "--full",
                 "--base-path",
                 PREFIX,
                 "--base-url",
