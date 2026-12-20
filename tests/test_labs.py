@@ -4,7 +4,7 @@ from zipfile import ZipFile
 import unittest
 
 from labs.catalog import LABS
-from labs.studies import STUDIES, charts
+from labs.studies import STUDIES, paired_charts
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "dist/lbliii"
@@ -35,10 +35,14 @@ class LabTests(unittest.TestCase):
             with self.subTest(slug=slug):
                 self.assertIn(f'href="/lbliii/{slug}/"',index)
                 html = (SITE / slug / "index.html").read_text()
-                for row in charts(study.rows):
-                    self.assertIn(f"<b>{row['value']}</b>",html)
+                for rows in paired_charts(slug):
+                    for row in rows:
+                        self.assertIn(f"<b>{row['value']}</b>",html)
+                self.assertIn("repeat.json",html)
                 self.assertIn("results.json",html)
         self.assertEqual((SITE / "assets/labs/results.json").read_bytes(),
                          (ROOT / "labs/research/results.json").read_bytes())
+        self.assertEqual((SITE / "assets/labs/repeat.json").read_bytes(),
+                         (ROOT / "labs/research/repeat.json").read_bytes())
         with ZipFile(SITE / "assets/labs/benchmarks.zip") as suite:
             self.assertEqual(set(suite.namelist()),{"health.py","run.py","README.md"})

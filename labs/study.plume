@@ -14,7 +14,7 @@ width = "float"
   <h1>{{ heading }}</h1>
   <p class="lead">{{ lead }}</p>
   <figure class="plot">
-    <figcaption>{{ unit }} · median and range</figcaption>
+    <figcaption>First run · {{ unit }}</figcaption>
     {% for row in rows %}
       <div class="measure"><span>{{ row.label }}</span><b>{{ row.value }}</b>
         <div class="track"><div style="width:{{ row.width }}%"></div></div>
@@ -23,6 +23,20 @@ width = "float"
     {% end %}
     <p>Bars show medians from zero. The range below each value spans the smallest and largest sample.</p>
   </figure>
+  <section class="walk">
+    <h2>What held up on a second run?</h2>
+    <p>{{ observation }}</p>
+    <p>We unpacked the published suite and ran the same commands on the same machine about 20 minutes later. Package and interpreter versions matched. System load and CPU frequency were uncontrolled. Both charts use the same scale.</p>
+    <figure class="plot">
+      <figcaption>Repeat · {{ unit }}</figcaption>
+      {% for row in repeat %}
+        <div class="measure"><span>{{ row.label }}</span><b>{{ row.value }}</b>
+          <div class="track"><div style="width:{{ row.width }}%"></div></div>
+          <small>{{ row.low }} – {{ row.high }}</small>
+        </div>
+      {% end %}
+    </figure>
+  </section>
   <section class="walk"><h2>What we measured</h2><p>{{ method }}</p><p>{{ machine }}</p><p class="versions">{{ packages }}</p></section>
   <section class="walk"><h2>Where the comparison stops</h2><p>{{ limit }}</p>
     <p><a href="{{ ref }}">{{ reference }} ↗</a></p></section>
@@ -30,7 +44,8 @@ width = "float"
     <p>Download and unzip the suite. Inside the folder, run all four experiments with uv on macOS or Linux. The script starts temporary loopback servers, stops them and writes results.json in the current folder. Save your earlier results first.</p>
     <pre><code>PYTHON_GIL=0 uv run --python 3.14t run.py</code></pre>
     <div class="actions"><a class="primary" href="/assets/labs/benchmarks.zip" download>Download suite ↓</a>
-      <a href="/assets/labs/results.json" download>Raw samples (JSON) ↓</a>
+      <a href="/assets/labs/results.json" download>First run (JSON) ↓</a>
+      <a href="/assets/labs/repeat.json" download>Repeat (JSON) ↓</a>
       <a href="https://github.com/lbliii/lbliii/tree/main/labs/research">Source ↗</a></div>
   </section>
   <div class="nextlab"><a href="/{{ lab }}/">{{ prompt }} →</a><a href="/python-developer-tools/">Browse Python examples →</a></div>
