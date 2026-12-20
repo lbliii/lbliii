@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.14,<3.15"
-# dependencies = ["furatena==0.8.3"]
+# dependencies = ["furatena==0.8.4"]
 # ///
 from pathlib import Path
 import subprocess
