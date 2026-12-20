@@ -1,0 +1,2 @@
+uvicorn==0.58.0
+bengal-pounce==0.11.1

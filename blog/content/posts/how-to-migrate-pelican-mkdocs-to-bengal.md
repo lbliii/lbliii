@@ -54,3 +54,5 @@ In the Bengal 0.5.1 starter I checked, `title` and `baseurl` live in `config/_de
 Run `bengal build`. Look for the draft’s unique sentence in HTML, feeds and search data. Check the old URL, including its trailing slash and heading links. Add redirects for moved pages and test them on the host.
 
 That’s the checklist I’d give an AI before letting it convert the rest.
+
+[Check a writer’s first Bengal build](https://lbliii.github.io/bengal/docs/get-started/quickstart-writer/)

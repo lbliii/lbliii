@@ -47,4 +47,6 @@ Waiting for a database gives an event loop a chance to work on another request. 
 
 I’d record the Python build, server, worker arrangement and errors beside every timing. In [one of my Pounce experiments](/posts/two-idle-tabs/), the successful replies looked great right up until I counted how many were missing.
 
+[Try Chirp from a Flask background](https://lbliii.github.io/chirp/docs/tutorials/coming-from-flask/)
+
 [Check your Python runtime](/posts/python-free-threading-ecosystem-2026/) · [What Chirp shares between workers](/posts/chirp-free-threading-web-framework/)

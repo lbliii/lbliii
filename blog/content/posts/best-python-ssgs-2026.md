@@ -48,4 +48,6 @@ Write down what you had to install, what broke and how long the second edit took
 
 If your team depends on a particular plugin, put it in the first example. A fast build is a small consolation if the version switcher your readers use every day disappears.
 
+[Publish an existing notebook in a Markdown site](https://lbliii.github.io/bengal/docs/build-sites/write/authoring/notebooks/)
+
 [One release note in three generators](/posts/bengal-vs-pelican-vs-mkdocs/) · [Moving an existing site](/posts/how-to-migrate-pelican-mkdocs-to-bengal/)

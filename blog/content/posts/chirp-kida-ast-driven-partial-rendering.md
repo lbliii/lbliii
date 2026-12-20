@@ -50,4 +50,6 @@ Chirp reads [Kida’s description of the template](/posts/kida-static-analysis-t
 
 I’d test the click against a direct visit to the same URL. Compare the selected link as well as the form. An AI checking only the text inside the panel could give both versions a passing grade.
 
+[Render one named fragment](https://lbliii.github.io/chirp/docs/build-apps/html-fragments/fragment-blocks/)
+
 [How Chirp chooses a full page or a fragment](/posts/chirp-type-driven-responses/)
