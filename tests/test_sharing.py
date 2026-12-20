@@ -47,7 +47,7 @@ class Sharing(unittest.TestCase):
         )
         self.assertEqual(
             meta["description"],
-            "I build docs and tools that AI agents can actually use—MCPortal, "
+            "I build docs and tools that AI agents can actually use—Orrery, MCPortal, "
             "DocsFab at NVIDIA, Furatena, Plume, and the Bengal Project.",
         )
 
