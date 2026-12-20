@@ -70,6 +70,8 @@ The full batch took 6.30 ms before and 6.27 ms in this run. On another run the p
 
 I’d try this in a reader that can display results as they arrive. A static export waiting for every block gains little. This was an experiment, and I’d share a worker budget across requests before trying it on a server.
 
+The timer stopped when I had the HTML. If `print` still looks like plain text in the browser, [follow one token from the Markdown fence to the CSS rule](https://lbliii.github.io/rosettes/docs/styling/css-classes/#why-python-markdown-code-blocks-have-no-colors).
+
 [Highlight a line in a Python code sample](https://lbliii.github.io/rosettes/docs/highlighting/line-highlighting/)
 
 [Part 3 · Patitas](/posts/patitas-free-threading-markdown-parser/) · [Part 5 · Pounce](/posts/pounce-free-threading-asgi-server/)

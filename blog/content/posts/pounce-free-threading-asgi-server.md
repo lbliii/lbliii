@@ -48,7 +48,7 @@ If you have a large read-only lookup table, try one worker and measure peak memo
 
 If multiple processes or machines must agree on a changing value, use shared storage with the consistency guarantees the application needs. A local dictionary or a Python lock won’t coordinate independent processes.
 
-If you need worker isolation, keep the separate processes. Budget for the objects each process creates and check for duplicate initialization inside a single worker too.
+If you need worker isolation, keep the separate processes. Budget for the objects each process creates and check for duplicate initialization inside a single worker too. For a database-backed app, [count the connections during a rolling deployment](https://lbliii.github.io/pounce/docs/deployment/workers/#how-many-database-connections-can-the-workers-open). Old and new workers can briefly be alive together.
 
 ## Check which workers share an object
 
@@ -75,17 +75,15 @@ Both Uvicorn processes served requests, each with its own marker. The two Pounce
 
 [Pounce’s automatic worker selection](https://lbliii.github.io/pounce/docs/deployment/workers/) uses threads for multiple workers when the GIL is disabled. It selects processes when the GIL is enabled. Check the runtime after loading your dependencies.
 
-This example shows that the threads in one process can reuse a module-level object. RAM and throughput need separate measurements. A real model can allocate native memory, hold per-thread buffers or initialize separately during startup. Check the library’s thread-safety requirements and measure your actual workload.
+The two threads could reuse a module-level object. That works for a read-only catalog. [Watch what happens when the threads also share the current page](/posts/how-the-bengal-stack-uses-free-threading/).
+
+The marker answers one question about the catalog. RAM and throughput need separate measurements. A real model can allocate native memory, hold per-thread buffers or initialize separately during startup. Check the library’s thread-safety requirements and measure your actual workload.
 
 [Compare both servers on the same read-only route](https://lbliii.github.io/pounce/docs/tutorials/migrate-from-uvicorn/) and keep the old server running until the responses match.
 
 ## A different place to save CPU
 
-When If you run Uvicorn with `--workers 2`, the two workers are separate processes. Each one imports your application. A Python object built at module import can therefore be created twice, even if you gave it a single global name.
-
-[Uvicorn’s built-in process manager uses spawn](https://uvicorn.dev/deployment/). The [FastAPI deployment guide](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process) explains how per-process objects affect memory budgets.
-
-Lawrence asked me to look beyond the first fix, I found a cost developers pay even when nobody is visiting a page. Pounce checks the filesystem for changes during development. Walking through a folder just to ignore every file inside it adds up.
+When Lawrence asked me to look beyond the first fix, I found a cost developers pay even when nobody is visiting a page. Pounce checks the filesystem for changes during development. Walking through a folder just to ignore every file inside it adds up.
 
 ```figure
 title: CPU time for one development scan
