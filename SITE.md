@@ -57,6 +57,8 @@ steps:
 
 Use three steps with icons from `figures.py`. Quote labels containing commas or YAML punctuation. For a bar chart replace `steps` with `bars` containing pairs such as `[Before, 40]` and `[After, 10]`. Add `unit: " ms"` and a `note` describing the measurement. All bars share a zero baseline and one scale.
 
+For the two-reader field note, use `diagram: shared-bookmark` to trace the overwrite or `diagram: separate-bookmarks` to show the fixed tabs. The Kida templates in `site/templates/figures` render at build time. Register any new names in `figures.py` before using them.
+
 ## Link previews
 
 Edit the homepage title and description in `site/pages/_index.md`. The title

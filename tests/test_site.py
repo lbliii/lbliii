@@ -133,6 +133,22 @@ class Profile(unittest.TestCase):
                     html.count('<figure class="field-figure"><figcaption>'),
                 )
 
+    def test_two_readers_match_the_published_trace(self):
+        import subprocess
+        from figures import figure
+
+        slug = "how-the-bengal-stack-uses-free-threading"
+        article = (ROOT / "blog/content/posts" / f"{slug}.md").read_text()
+        script = ROOT / "examples/worker-sharing/two_readers.py"
+        result = subprocess.check_output([sys.executable, str(script)], text=True, timeout=20)
+        self.assertIn("```text\n" + result + "```", article)
+        html = (PUBLIC / "posts" / slug / "index.html").read_text()
+        self.assertLess(html.index('class="tab-trace"'), html.index('class="tab-fork"'))
+        for page in ("Install", "Releases"):
+            self.assertIn(f'<span class="tab-label">{page}</span><strong>{page}</strong>', html)
+        with self.assertRaises(ValueError):
+            figure("title: Example\ndiagram: ../stack")
+
     def test_figures_have_proportional_bars_and_readable_labels(self):
         from figures import figure
 
