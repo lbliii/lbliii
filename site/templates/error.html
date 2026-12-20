@@ -1,0 +1,14 @@
+{% extends "shell.html" %}
+{% block title %}{{ error_headline }} · Lawrence Lane{% end %}
+{% block page_root %}
+<section class="hero" aria-labelledby="recovery-title">
+  <div class="intro">
+    <p class="kicker">Error {{ error_status }}</p>
+    <h1 id="recovery-title">{{ error_headline }}<span>.</span></h1>
+    <p class="bio">Try the writing archive or head back to the homepage.</p>
+    <a class="button" href="/posts/">Browse writing <span aria-hidden="true">→</span></a>
+    <a class="more" href="/">Back home</a>
+  </div>
+  <img class="orbit" src="/assets/orbit.png" width="1536" height="1024" alt="">
+</section>
+{% end %}

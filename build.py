@@ -281,6 +281,16 @@ def portfolio_card(html, slug, title):
   <meta name="twitter:image:alt" content="{alt}">''' + after
 
 
+def static_html(html):
+    """Omit the reader runtime and search scripts from the standalone profile."""
+    return re.sub(
+        r"<script\b[^>]*>.*?</script>|<meta name=\"htmx-config\"[^>]*>",
+        "",
+        html,
+        flags=re.S,
+    )
+
+
 def build(drafts):
     base = ROOT / ("preview" if drafts else "dist")
     dest = base / "lbliii"
@@ -309,18 +319,15 @@ def build(drafts):
             shutil.copy(
                 ROOT / f"blog/assets/fonts/outfit-{weight}.woff2", output / "assets"
             )
+        # Pages serves this at the missing URL, including deeply nested paths.
+        (output / "404.html").write_text(static_html((export / "404.html").read_text()))
         # Publish only the portfolio routes. The static reader needs no Chirp runtime.
         cards = ShareCards(output / "assets")
         for slug, title in titles.items():
             target = output / slug / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             html = (export / slug / "index.html").read_text()
-            html = re.sub(
-                r"<script\b[^>]*>.*?</script>|<meta name=\"htmx-config\"[^>]*>",
-                "",
-                html,
-                flags=re.S,
-            )
+            html = static_html(html)
             if drafts:
                 html = html.replace(
                     "<head>", '<head><meta name="robots" content="noindex">'

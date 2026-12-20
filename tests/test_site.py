@@ -46,6 +46,13 @@ class Profile(unittest.TestCase):
             self.assertNotIn('href="/lbliii/blog/posts/', html)
             self.assertNotIn("data-chirp=", html)
             self.assertNotIn("· Draft", html)
+            if path == PUBLIC / "404.html":
+                self.assertIn('content="noindex"', html)
+                self.assertIn('href="/lbliii/posts/"', html)
+                self.assertIn('href="/lbliii/"', html)
+                self.assertIn('id="recovery-title"', html)
+                self.assertNotIn('rel="canonical"', html)
+                continue
             self.assertNotIn('content="noindex"', html)
             self.assertIn('<link rel="canonical"', html)
             self.assertEqual(html.count("<h1"), 1)
@@ -53,6 +60,14 @@ class Profile(unittest.TestCase):
         for slug in ("", "resume", "contact", "projects", "about", "posts"):
             self.assertTrue((PUBLIC / slug / "index.html").exists())
         self.assertTrue((PUBLIC / "assets/orbit.png").exists())
+
+    def test_recovery_and_current_navigation(self):
+        self.assertTrue((PUBLIC / "404.html").is_file())
+        for route in ("posts", "projects", "resume", "stack"):
+            html = (PUBLIC / route / "index.html").read_text()
+            self.assertIn(f'href="/lbliii/{route}/" aria-current="page"', html)
+        note = next(PUBLIC.glob("posts/*/index.html"))
+        self.assertIn('href="/lbliii/posts/" aria-current="location"', note.read_text())
 
     def test_bengal_directives_keep_both_examples(self):
         for end, close in ((":::", ":::"), (":::{/tab-item}", ":::{/tab-set}")):

@@ -31,9 +31,9 @@
   <a class="mark" href="/" aria-label="Lawrence Lane home"><img src="/assets/cat.svg" width="41" height="36" alt="">lbliii</a>
   <nav aria-label="Main">
     <a class="nav-stack" href="/stack/"{% if node and node.slug == "stack" %} aria-current="page"{% end %}>Bengal Project</a>
-    <a href="/posts/">Writing</a>
-    <a href="/projects/">Projects</a>
-    <a href="/resume/">Résumé</a>
+    <a href="/posts/"{% if node and node.slug == "posts" %} aria-current="page"{% elif node and node.slug.startswith("posts/") %} aria-current="location"{% end %}>Writing</a>
+    <a href="/projects/"{% if node and node.slug == "projects" %} aria-current="page"{% end %}>Projects</a>
+    <a href="/resume/"{% if node and node.slug == "resume" %} aria-current="page"{% end %}>Résumé</a>
     <a class="gh" href="https://github.com/lbliii" aria-label="GitHub profile">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
   {# Orbit publishes selected pages without the Vanilla search form. #}
