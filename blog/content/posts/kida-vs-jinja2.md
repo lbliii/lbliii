@@ -60,3 +60,5 @@ Here are the single-thread timings from the original Kida article.
 The article didn’t pin both versions or provide the complete fixtures. I’d use these as a reason to try my own layout.
 
 If a site already relies on Jinja extensions, I’d start there. [Set up the environment](https://jinja.palletsprojects.com/en/stable/api/#jinja2.Environment) before loading templates. If the job involves [parallel renders](/posts/kida-free-threading-template-engine/) and independently refreshed regions, Kida’s block metadata and configuration snapshots are worth a trial.
+
+[Compare one card as a macro and a typed component](https://lbliii.github.io/kida/docs/tutorials/component-comparison/)

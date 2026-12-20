@@ -81,4 +81,6 @@ That control comes with a long list of edge cases. These results cover plain Mar
 
 If I needed existing extensions, I’d start with [Python-Markdown](https://python-markdown.github.io/). I’d try [mistletoe](https://github.com/miyuchina/mistletoe) for a general Markdown project. I’d take on a parser when I could name the exact edit I needed to make faster and prove the answer stayed the same.
 
+[Extract an outline from a Markdown file](https://lbliii.github.io/patitas/use-cases/outline/)
+
 [How Patitas handles many files](/posts/patitas-free-threading-markdown-parser/)

@@ -59,4 +59,6 @@ Forcing `PYTHON_GIL=0` can mask that automatic change. It doesn’t make an inco
 
 I’d keep the answers beside the interpreter version and the dependency lockfile so the next upgrade has something to compare against.
 
+[Choose threads or processes for an ASGI app](https://lbliii.github.io/pounce/docs/deployment/workers/) · [Trace shared and request-local state through the Bengal stack](/posts/how-the-bengal-stack-uses-free-threading/)
+
 [Python’s runtime guide](https://docs.python.org/3.14/howto/free-threading-python.html) · [Extension support](https://docs.python.org/3.14/howto/free-threading-extensions.html) · [Package tracker](https://py-free-threading.github.io/tracking/)

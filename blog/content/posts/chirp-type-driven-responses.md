@@ -57,4 +57,6 @@ Chirp reads the returned object and the request. An ordinary visit gets the whol
 
 My favorite test comes after the search works. Open the link in a fresh tab, type another letter, then press Back. Count the search boxes each time. I want exactly one.
 
+[Run the two-file htmx search example](https://lbliii.github.io/chirp/docs/get-started/search/)
+
 [How to update two regions together](/posts/chirp-kida-ast-driven-partial-rendering/) · [Chirp’s response logic](https://github.com/lbliii/chirp/blob/main/src/chirp/server/negotiation.py)

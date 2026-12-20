@@ -55,6 +55,9 @@ value = [
   <div class="entry-body">
     <p>{{ item.story }}</p>
     <a href="{{ item.example }}">{{ item.label }} →</a>
+    {% if item.name == "Furatena" %}<a href="https://furatena.dev/agents/">Inspect a missed documentation search →</a>{% end %}
+    {% if item.name == "Milo" %}<a href="https://lbliii.github.io/milo-cli/docs/build-clis/mcp/">Verify a Python command as an MCP tool →</a>{% end %}
+    {% if item.name == "Plume" %}<a href="https://lbliii.github.io/plume/docs/review/">Compare shared and local edits in Plume →</a>{% end %}
     <a aria-label="{{ item.name }} source on GitHub" href="https://github.com/lbliii/{{ item.source }}">Source ↗</a>
   </div>
 </details>

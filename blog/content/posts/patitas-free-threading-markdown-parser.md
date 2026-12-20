@@ -60,4 +60,6 @@ This is a correctness check. To measure speed, use representative files, repeat 
 
 There’s another case I care about more when I’m writing. What if I only have one document, and I just changed a word? [I timed that one separately](/posts/why-we-wrote-our-own-markdown-parser/).
 
+[Walk a typed Markdown tree](https://lbliii.github.io/patitas/docs/extending/ast-processing/)
+
 [Part 2 · Kida](/posts/kida-free-threading-template-engine/) · [Part 4 · Rosettes](/posts/rosettes-free-threading-syntax-highlighter/)
