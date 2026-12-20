@@ -32,3 +32,5 @@ Paste the command exactly as printed. A one-command Typer app can read the verb 
 Ask one fixed question and write down the URL you expect. [Compare a missed source with a correct empty result](https://furatena.dev/agents/#why-an-agent-cites-the-wrong-page). If you’re [moving MDX into Furatena](https://furatena.dev/docs/operations/migrate-from-js-docs/), keep that question as a check after conversion. Open the returned page and look for the actual answer.
 
 If the generated file is right and only the running app fails, [follow the request through the Python web stack](/python-web-troubleshooting/).
+
+[Try the Python tools and examples](/python-developer-tools/) or [inspect the benchmark data](/python-benchmarks/).

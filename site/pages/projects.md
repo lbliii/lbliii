@@ -43,3 +43,5 @@ Looking for a fix? [Troubleshoot a Python docs build](/python-docs-troubleshooti
 [Workspace Core](https://github.com/lbliii/chirp-workspace-core) · [Space](https://github.com/lbliii/chirp-space) · [Board](https://github.com/lbliii/chirp-board) · [Forum](https://github.com/lbliii/chirp-forum) · [Queue](https://github.com/lbliii/chirp-queue) · [Waitlist](https://github.com/lbliii/chirp-waitlist) · [Paste](https://github.com/lbliii/chirp-paste) · [Formbox](https://github.com/lbliii/chirp-formbox) · [Links](https://github.com/lbliii/chirp-links) · [Status](https://github.com/lbliii/chirp-status) · [Changelog](https://github.com/lbliii/chirp-changelog) · [Hookbox](https://github.com/lbliii/chirp-hookbox) · [Feedback Board](https://github.com/lbliii/chirp-feedback-board) · [Railway catalog](https://github.com/lbliii/chirp-railway-catalog)
 
 [All public repositories on GitHub](https://github.com/lbliii?tab=repositories)
+
+[Try the Python tools and examples](/python-developer-tools/) or [inspect the benchmark data](/python-benchmarks/).

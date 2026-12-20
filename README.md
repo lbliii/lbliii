@@ -16,6 +16,8 @@ I use [Furatena](https://github.com/lbliii/furatena) to generate static sites li
 
 When a page breaks, start with the symptom. [Check the documentation build](https://lbliii.github.io/lbliii/python-docs-troubleshooting/) or [trace the web request](https://lbliii.github.io/lbliii/python-web-troubleshooting/).
 
+[Try the developer tools and download the Python examples](https://lbliii.github.io/lbliii/python-developer-tools/) · [Explore reproducible benchmarks](https://lbliii.github.io/lbliii/python-benchmarks/)
+
 ## Off the clock
 
 I like building places where people can [write stories together](https://github.com/lbliii/elbysodic), [watch painted worlds move](https://github.com/lbliii/ambiance-studio), and [browse the web from inside an agent](https://github.com/lbliii/mcportal).

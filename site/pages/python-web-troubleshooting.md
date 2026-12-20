@@ -34,3 +34,5 @@ If you own the HTTP/3 transport and the server already produced the response, [f
 Look for the missing file in the PyInstaller plan. If it’s present, check which directory the app reads from when launched in Finder. [Compare two Perch build plans](https://lbliii.github.io/chirp/docs/quality/deployment/desktop/#why-pyinstaller-cannot-find-a-data-file) before rebuilding the app.
 
 For missing content in the generated page itself, [check the documentation build](/python-docs-troubleshooting/).
+
+[Try the Python tools and examples](/python-developer-tools/) or [inspect the benchmark data](/python-benchmarks/).

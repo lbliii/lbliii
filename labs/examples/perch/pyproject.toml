@@ -1,0 +1,5 @@
+[tool.perch]
+app = "app:app"
+name = "Report"
+bundle-id = "com.example.report"
+resources = ["sample.csv"]

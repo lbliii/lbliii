@@ -1,0 +1,34 @@
+@plume 1
+title = "Python example"
+@data
+# FIELDS
+@layout
+<article id="page-root" class="lab">
+  <div class="crumb"><a href="/python-developer-tools/">← Python tools &amp; examples</a> / {{ name }}</div>
+  <h1>{{ heading }}</h1>
+  <p class="lead">{{ question }}</p>
+  <p class="task">{{ task }}</p>
+  <section class="workbench" aria-label="Interactive example" data-lab="{{ key }}">
+    <p>Enable JavaScript to edit the sample. The walkthrough and Python download also work without it.</p>
+  </section>
+  <p class="privacy">Inputs stay in this tab. <a href="/assets/labs/licenses.txt">Browser libraries</a></p>
+  <section class="walk">
+    <h2>Follow the example</h2>
+    <ol class="flow">{% for step in steps %}<li>{{ step }}</li>{% end %}</ol>
+    <p>{{ finding }}</p>
+    <p>{{ limit }}</p>
+    <details><summary>See the sample result</summary>
+      <img loading="lazy" src="/assets/labs/{{ key }}.png" alt="The sample inputs and result for {{ heading }}">
+    </details>
+  </section>
+  <section class="walk" id="example">
+    <h2>Run it with {{ name }}</h2>
+    <p>Unzip the project and open a terminal inside its folder. With <a href="https://docs.astral.sh/uv/">uv</a> installed, run the command below. The script declares its Python dependencies.</p>
+    <pre><code>uv run --python 3.14t --script run.py</code></pre>
+    <div class="actions"><a class="primary" href="/assets/labs/{{ key }}.zip" download>Download example ↓</a>
+    <a href="https://github.com/lbliii/lbliii/tree/main/labs/examples/{{ key }}">View source ↗</a></div>
+  </section>
+  <div class="nextlab"><a href="{{ guide }}">{{ follow }} →</a>
+    {% if study %}<a href="/{{ study }}/">Read the benchmark →</a>{% else %}<a href="/python-benchmarks/">Browse the benchmarks →</a>{% end %}
+  </div>
+</article>
