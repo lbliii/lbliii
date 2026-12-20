@@ -5,7 +5,7 @@ description = "Lawrence Lane's portfolio and field notes"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "furatena==0.8.2",
+    "furatena==0.8.4",
     "kida-templates>=0.15",
     "pyyaml>=6",
     "pillow>=12",
