@@ -47,6 +47,8 @@ steps:
   - [clock, Time the work, Measure the full page and the sidebar separately.]
 ```
 
+One check I’d add to that sidebar is a badge showing how many checks passed. Feed it a pass, a failure and a pass. If the badge says zero, [trace the Jinja2 loop counter row by row](https://lbliii.github.io/kida/docs/syntax/control-flow/#why-a-jinja2-loop-counter-resets) before comparing render times.
+
 ## The numbers I’d keep in the margin
 
 Here are the single-thread timings from the original Kida article.
