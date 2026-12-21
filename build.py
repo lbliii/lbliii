@@ -173,17 +173,21 @@ def prepare(app, drafts):
     )
     page(
         "posts",
-        "Field notes",
-        "Writing on Python and documentation.",
+        "Field notes on Python, web apps and documentation",
+        "Read engineering stories about Python request handling, rendering templates and publishing documentation that readers can search.",
         introduction + listing(notes),
     )
+    topics = yaml.safe_load((SITE / "topics.yaml").read_text())
     for tag in sorted({t for p in notes for t in p["tags"]}):
-        page(
-            tag_slug(tag),
-            tag,
-            "Articles tagged " + tag,
-            listing([p for p in notes if tag in p["tags"]]),
-        )
+        slug = tag_slug(tag)
+        items = listing([p for p in notes if tag in p["tags"]])
+        topic = topics.get(slug.removeprefix("tags/"))
+        if topic:
+            title, summary, href, label = topic
+            body = f"{summary}\n\n[{label}]({href})\n\n## Related field notes\n\n{items}"
+            page(slug, title, summary, body)
+        else:
+            page(slug, tag, "Articles tagged " + tag, items)
     featured_notes = sorted(
         notes,
         key=lambda p: (p["slug"] != "posts/how-we-work-together",),

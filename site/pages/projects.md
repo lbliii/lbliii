@@ -1,6 +1,6 @@
 ---
-title: Projects
-description: MCP servers, docs-for-agents publishing tools, a free-threaded Python web stack, and side projects.
+title: Python web frameworks, MCP servers and documentation tools
+description: Find a Python web framework, a Markdown parser or an MCP server, then open its documentation, source or troubleshooting guide.
 ---
 Looking for a fix? [Troubleshoot a Python docs build](/python-docs-troubleshooting/) or [trace a Python web request](/python-web-troubleshooting/).
 
