@@ -34,8 +34,12 @@ export const widgets = {
     }
   },
   chirp:{
+    scenario:{
+      id:"history-restore",
+      fields:[["headers","Response headers","Content-Type: text/html\nCache-Control: public, max-age=60\nVary: Accept-Encoding, HX-Request",7]]
+    },
     fields:[["headers","Fragment response headers","Content-Type: text/html\nCache-Control: public, max-age=60\nVary: Accept-Encoding",7]],
-    evaluate({headers}) {
+    evaluate({headers}, scenario) {
       const values = name => headers.split(/\r?\n/).filter(l => l.split(":")[0].trim().toLowerCase() === name)
         .flatMap(l => l.slice(l.indexOf(":")+1).toLowerCase().split(",").map(s=>s.trim()));
       const vary=values("vary"), cache=values("cache-control");
@@ -43,6 +47,17 @@ export const widgets = {
       const varied=vary.includes("hx-request");
       const blocked=cache.includes("no-store") || vary.includes("*");
       const revalidate=cache.includes("no-cache");
+      if (scenario==="history-restore") {
+        const separate=vary.includes("hx-history-restore-request");
+        return {
+          title:blocked?"Direct reuse is blocked":separate?"Restore has a separate cache key":
+            revalidate?"Revalidate before restoring":"Back can reuse the list",
+          body:"List update    HX-Request: true\nBack request   HX-Request: true\n               HX-History-Restore-Request: true\n\nVary           "+(vary.join(", ")||"absent"),
+          note:blocked?"Check that the response reaches the origin.":separate?
+            "Verify Vary on both responses and confirm the origin sends a full page for Back. Keep HX-Request in Vary to separate ordinary visits too.":
+            "These requests differ only in the restore header. Include it in Vary on both responses or bypass caching. Check the actual headers your htmx version sends."
+        };
+      }
       return {title:blocked?"Direct reuse is blocked":varied?"Separate cache variants":revalidate?"Revalidation required":"A fragment can replace the page",
         body:"Full page   HX-Request absent\nFragment    HX-Request: true\n\nVary        "+(vary.join(", ")||"absent"),
         note:[cache.includes("private")?"Private responses belong in a private cache.":"",
@@ -76,8 +91,17 @@ export const widgets = {
     }
   },
   zoomies:{
+    scenario:{
+      id:"lost-handshake",
+      fields:[["stage","Transfer", "Reply lost", ["Reply lost",...trace.map((t,i)=>(i+1)+" · "+t[1])]]]
+    },
     fields:[["stage","Transfer", "5 · GET /hello received",trace.map((t,i)=>(i+1)+" · "+t[1])]],
     evaluate({stage}) {
+      if (stage==="Reply lost") return {
+        title:"Client waiting for the handshake",
+        body:"✓ Server received the client’s first datagram\n× Server reply dropped\n  GET /hello has not been sent",
+        note:"Simulated loss before step 2. The client needs a reply to continue. Select step 2 to deliver it, then follow the remaining transfers."
+      };
       const i=parseInt(stage,10)-1,[direction,event,sizes]=trace[i];
       const path=trace.map((row,j)=>(j===i?"→ ":j<i?"✓ ":"  ")+row[1]).join("\n");
       return {title:direction,body:path,note:sizes.length+" datagram(s) · "+sizes.join(" + ")+" bytes. "+

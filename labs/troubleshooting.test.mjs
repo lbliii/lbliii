@@ -3,6 +3,25 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {build} from "esbuild";
 
+test("history restores can collide with swaps even when ordinary visits vary", async () => {
+  const {widgets} = await import("./web/widgets.js");
+  const {scenario, evaluate} = widgets.chirp;
+  const headers = scenario.fields[0][2];
+  assert.equal(evaluate({headers}).title, "Separate cache variants");
+  assert.equal(evaluate({headers}, scenario.id).title, "Back can reuse the list");
+  const varied = headers + ", HX-History-Restore-Request";
+  assert.equal(evaluate({headers:varied}, scenario.id).title, "Restore has a separate cache key");
+  assert.equal(evaluate({headers:"Cache-Control: no-store"}, scenario.id).title, "Direct reuse is blocked");
+});
+
+test("the lost handshake example stops before the first request", async () => {
+  const {widgets} = await import("./web/widgets.js");
+  const {scenario, evaluate} = widgets.zoomies;
+  const [, , stage, options] = scenario.fields[0];
+  assert.match(evaluate({stage}).body, /GET .*has not been sent/);
+  assert.equal(evaluate({stage:options[2]}).title, "Server → client");
+});
+
 // Exercise the same bundled code as the gallery, including its JSON and CJS imports.
 async function tool(key) {
   const {outputFiles} = await build({
