@@ -1,0 +1,122 @@
+# Topic pages link a reading question to a related guide or experiment.
+# Keys are URL slugs. Existing tags keep their original URLs.
+architecture:
+  - Python web architecture and Markdown parser design
+  - When does an application need a parser of its own, and when can one handler serve two kinds of response?
+  - /python-developer-tools/
+  - Compare the working examples
+ast:
+  - How a template syntax tree helps update a sidebar
+  - A navigation link can stay selected after the page changes. Trace which parts of a template depend on the new route.
+  - /jinja-template-variables/
+  - Inspect the inputs a template needs
+chirp:
+  - HTML updates and request handling in Chirp
+  - Follow one edit across browser tabs and see how a Chirp handler decides which part of the page to return.
+  - /htmx-response-simulator/
+  - Replay a validation response
+debugging:
+  - Debugging runaway output in a Python renderer
+  - Start with the smallest input that reproduces excessive output, then trace the character that changed the result.
+  - /python-docs-troubleshooting/
+  - Locate the first incorrect output
+documentation:
+  - How documentation tools detect a changed page
+  - Replacing a word can leave a file the same size. Find out which signal tells a documentation build to refresh the page.
+  - /python-docs-troubleshooting/
+  - Check the published guide
+fastapi:
+  - Choosing FastAPI for a Python web service
+  - Decide whether the caller needs JSON or a rendered page before comparing the route handlers.
+  - /asgi-streaming-debugger/
+  - Model a delayed FastAPI response
+flask:
+  - Comparing a Flask view with a Chirp handler
+  - Follow the same reader request through a view and a handler, then decide where to assemble the HTML.
+  - https://lbliii.github.io/chirp/docs/tutorials/coming-from-flask/
+  - Translate a Flask route to Chirp
+free-threading:
+  - What changes on free-threaded Python
+  - Inspect what requests can share, how to measure a render and which imports can affect a free-threaded application.
+  - /python-benchmarks/
+  - Inspect the benchmark workloads
+furatena:
+  - Furatena search, live previews and page rendering
+  - Follow a Markdown edit across open tabs and see which work can be reused when the page changes.
+  - https://furatena.dev/docs/get-started/first-github-pages-deploy/#why-does-documentation-search-still-show-the-old-version
+  - Check for an outdated index
+htmx:
+  - How htmx chooses which part of a page to update
+  - Trace a missing form or an out-of-date sidebar from the request headers to the HTML returned by the server.
+  - /htmx-cache-debugger/
+  - Compare cache keys for page and fragment requests
+jinja2:
+  - Rendering a sidebar with Jinja2 or Kida
+  - Start with a link that needs to change its active state. Compare how much of the page each template needs to render.
+  - /jinja-whitespace-visualizer/
+  - See which whitespace survives a conditional
+kida:
+  - Kida template rendering and partial page updates
+  - Investigate a stale navigation link, compare template engines and follow the cost of rendering one page.
+  - https://lbliii.github.io/kida/docs/get-started/quickstart/
+  - Render a menu and update just its list
+markdown:
+  - Building and running a Markdown parser in Python
+  - Compare the cost of writing a parser with the benefits of keeping document structure available to the application.
+  - /markdown-compatibility-checker/
+  - Compare Markdown block structures
+nogil:
+  - Checking whether Python is running without the GIL
+  - A free-threaded interpreter can load an extension that changes its runtime behavior. Check after importing the application.
+  - https://lbliii.github.io/pounce/use-cases/streaming/#deploy-the-fastapi-stream-on-free-threaded-python
+  - Check a running Python environment
+patitas:
+  - Parsing and tracking Markdown edits with Patitas
+  - Trace a small change through a Markdown parser and see why file size alone cannot tell you whether content changed.
+  - /markdown-ast-explorer/
+  - Inspect a document tree
+performance:
+  - Measuring the time to the first highlighted code block
+  - A reader can start with the first two examples while the rest of a page is still being highlighted. What would you measure?
+  - /pygments-rosettes-highlighting/
+  - Compare the highlighting workload
+pounce:
+  - How Pounce handles concurrent ASGI requests
+  - Follow two idle tabs and a pair of Python threads to see which resources a server needs to keep separate.
+  - /asgi-worker-calculator/
+  - Check a worker and connection budget
+python:
+  - Python web servers, templates and documentation tools
+  - Follow real Python projects from the first server request to a rendered web page or a published documentation site.
+  - /python-developer-tools/
+  - Run the interactive examples
+regression:
+  - Reproducing a Python rendering regression
+  - Trace a change that produced thousands of unexpected lines and consider what the smallest regression test needs to preserve.
+  - /python-docs-troubleshooting/
+  - Compare source and rendered output
+rosettes:
+  - Highlighting code as a reader reaches it with Rosettes
+  - Explore the order in which a page delivers syntax-highlighted examples and see what readers can use first.
+  - /syntax-highlighting-playground/
+  - Compare token classes and styles
+static-analysis:
+  - Find template inputs before rendering in Python
+  - Inspect the names a Jinja2 template expects and distinguish loop variables from values supplied by a caller.
+  - /jinja-template-variables/
+  - Inspect template variables
+template-engine:
+  - Choosing a Python template engine for partial rendering
+  - Compare two ways to refresh one navigation element and check the assumptions behind a rendering benchmark.
+  - /jinja-kida-rendering/
+  - Read the benchmark and repeat it
+templates:
+  - Debugging missing template data and stale navigation
+  - Check which variables a template needs and whether a partial render includes every element that depends on the new data.
+  - /python-web-troubleshooting/
+  - Diagnose a web page update
+web-framework:
+  - Which Python web framework fits the response you need?
+  - Choose among Flask, FastAPI and Chirp by starting with the reader, the response format and the part of the page that changes.
+  - /python-web-troubleshooting/
+  - Trace a request through a Python app

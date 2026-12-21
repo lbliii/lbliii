@@ -3,7 +3,7 @@ title: "Troubleshoot Python documentation builds"
 description: "Trace missing Markdown sections, code colors, Jupyter charts and incorrect agent citations from the source file to the published guide."
 ---
 
-Your install guide looked right in the editor. Now the README stops halfway through a shell example, or a search assistant sends people to the API reference. Start with the **first copy that’s wrong**. Each check below gives you a small piece of evidence to carry to the next step.
+Compare one heading in the Markdown file, the generated HTML and the search result. If the heading disappears during rendering, [inspect the parser output](/markdown-ast-explorer/). If only search is wrong, [check the deployed index](https://furatena.dev/docs/get-started/first-github-pages-deploy/#why-does-documentation-search-still-show-the-old-version).
 
 ```text
 source file → parsed sections → published HTML → search result

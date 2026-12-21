@@ -3,7 +3,7 @@ title: "Troubleshoot Python web apps from template to deployment"
 description: "Diagnose Jinja template errors, htmx cache mix-ups, worker connection limits, missing HTTP/3 replies and PyInstaller data files."
 ---
 
-A search page works locally. After deployment one visitor sees just the results, another sees a broken link, and a third gets no response at all. Before changing the server, save the URL and the HTML you actually received. They tell you where to start.
+Open the browser’s Network panel and inspect the first request that looks wrong. If it returns only a list where you expected a page, [compare the page and fragment cache keys](/htmx-cache-debugger/). If a response arrives all at once, [compare the app, proxy and client timing](/asgi-streaming-debugger/).
 
 ```text
 Did the request return HTML?
