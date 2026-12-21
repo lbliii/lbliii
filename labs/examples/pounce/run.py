@@ -38,3 +38,11 @@ try:
 finally:
     server.terminate()
     server.wait(10)
+
+# Compare possible pool layouts. No database or load generator is involved.
+for replicas in (2, 3):
+    separate = replicas * 3 * per_pool
+    shared = replicas * per_pool  # only if one thread-safe pool serves the replica
+    print(replicas, "replicas | per worker:", separate, "| one pool each:", shared)
+    assert separate == (60 if replicas == 2 else 90)
+    assert shared == (20 if replicas == 2 else 30)

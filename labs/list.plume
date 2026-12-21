@@ -6,6 +6,10 @@ name = "str"
 slug = "str"
 heading = "str"
 summary = "str"
+[types.Pair]
+name = "str"
+slug = "str"
+question = "str"
 # FIELDS
 @layout
 <article id="page-root" class="lab">
@@ -13,6 +17,12 @@ summary = "str"
   <h1>{{ heading }}</h1>
   <p class="lead">{{ intro }}</p>
   {% if search %}
+    <details class="pair-index" id="comparisons">
+      <summary>Compare two approaches and run the Python examples</summary>
+      <ul>{% for pair in pairs %}
+        <li><strong>{{ pair.name }}</strong> · <a href="/{{ pair.slug }}/#compare">{{ pair.question }}</a></li>
+      {% end %}</ul>
+    </details>
     <div class="searchlabs"><label>Find a tool or library<input data-filter type="search" placeholder="Try Markdown, htmx or Pounce"></label><span role="status" data-count>{{ count }} examples</span></div>
   {% end %}
   <div class="gallery">

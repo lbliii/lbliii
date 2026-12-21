@@ -3,7 +3,8 @@ from pathlib import Path
 from zipfile import ZipFile
 import unittest
 
-from labs.catalog import LABS
+from labs.catalog import BASE, LABS
+from labs.comparisons import CASES
 from labs.studies import STUDIES, paired_charts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,23 @@ class LabTests(unittest.TestCase):
                         self.assertFalse(filename.endswith((".pem",".pyc")))
                         expected = (ROOT / "labs/examples" / key / filename).read_bytes()
                         self.assertEqual(archive.read(filename),expected)
+
+    def test_comparison_paths(self):
+        gallery = (SITE / "python-developer-tools/index.html").read_text()
+        for key, case in CASES.items():
+            with self.subTest(key=key):
+                slug = LABS[key].slug
+                self.assertIn(f'href="/lbliii/{slug}/#compare"', gallery)
+                page = (SITE / slug / "index.html").read_text()
+                self.assertEqual(page.count('id="compare"'), 1)
+                self.assertEqual(page.count('type="radio" name="case"'), 2)
+                self.assertIn('href="#example"', page)
+                self.assertNotEqual(case.right_a, case.right_b)
+                for text in (case.question, case.left_a, case.right_a, case.left_b, case.right_b):
+                    self.assertIn(text, page)
+                guide = case.guide if case.guide.startswith("https:") else BASE + case.guide
+                self.assertIn(f'href="{guide}"', page)
+                self.assertIn(f'href="/lbliii/assets/labs/{key}.zip"', page)
 
     def test_research_links_and_values(self):
         index = (SITE / "python-benchmarks/index.html").read_text()

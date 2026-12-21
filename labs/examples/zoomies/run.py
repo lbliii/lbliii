@@ -88,7 +88,18 @@ h3_server.send_data(stream_id=0, data=b"Hello from Zoomies!", end_stream=True)
 
 # --- Client receives response ---
 
-client_events = h3_events(transfer(server_quic, client_quic), h3_client)
+# Hold the actual reply outside the client. Reading the send queue drains it.
+pending = list(server_quic.send_datagrams(now=monotonic()))
+assert pending
+print("Server → client")
+print("Reply held | client has no HTTP status yet")
+client_events = []
+for packet in pending:
+    print("  Datagram", len(packet), "bytes")
+    events = client_quic.datagram_received(packet, ADDR, now=monotonic())
+    client_events.extend(h3_events(events, h3_client))
+assert any(isinstance(e, H3HeadersReceived) and dict(e.headers)[b":status"] == b"200"
+           for e in client_events)
 for evt in client_events:
     if isinstance(evt, H3HeadersReceived):
         status = dict(evt.headers)[b":status"].decode()
