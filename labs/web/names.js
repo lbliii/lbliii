@@ -1,6 +1,13 @@
 import {parseFragment} from "parse5";
 import {computeAccessibleName} from "dom-accessibility-api";
 export const fields=[["before","Before",'<button aria-label="Read field log">Read</button>',3],["after","After",'<button aria-label="Read journal">Read</button>',3]];
+export const scenario={
+  id:"duplicate-links",
+  fields:[
+    ["before","Header link",'<a href="/journal">Read</a>',3],
+    ["after","Footer link",'<a href="/archive">Read</a>',3]
+  ]
+};
 function name(source) {
   // Parse as data. Never insert pasted HTML, URLs, styles or event handlers.
   const parent=document.createElement("div");
@@ -27,8 +34,13 @@ function name(source) {
   try {return computeAccessibleName(controls[0]);}
   finally{host.remove();}
 }
-export function evaluate({before,after}){
+export function evaluate({before,after}, active){
   const a=name(before),b=name(after);
+  if(active===scenario.id) return {
+    title:!a||!b?"Missing accessible name":a===b?"Two links share one name":"Distinct accessible names",
+    body:"Header   "+(a||"(empty)")+"\nFooter   "+(b||"(empty)"),
+    note:a===b?'Try aria-label="Read journal" on the header link. To test only that link, scope the locator to the banner.':"Check that the names describe the destinations. The comparison uses one link per field."
+  };
   return {title:!b?"Missing accessible name":a===b?"Same accessible name":"Accessible name changed",
     body:"Before   "+(a||"(empty)")+"\nAfter    "+(b||"(empty)"),note:"Compare names and confirm the control still performs the same action."};
 }

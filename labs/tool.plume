@@ -8,6 +8,13 @@ title = "Python example"
   <h1>{{ heading }}</h1>
   <p class="lead">{{ question }}</p>
   <p class="task">{{ task }}</p>
+  {% if key == "chirp" %}
+  <p id="history-restore" class="task"><a href="#history-restore" data-case>Try a Back navigation</a> where both requests carry <code>HX-Request</code>. Add <code>HX-History-Restore-Request</code> to <code>Vary</code> and compare the result.</p>
+  {% elif key == "plume" %}
+  <p id="duplicate-links" class="task"><a href="#duplicate-links" data-case>Compare the header and footer links.</a> Both say “Read”. Give the header link a more specific name and compare again.</p>
+  {% elif key == "zoomies" %}
+  <p id="lost-handshake" class="task"><a href="#lost-handshake" data-case>Drop the server’s first reply.</a> Find the last packet that arrived, then select step 2 to deliver the handshake response.</p>
+  {% end %}
   <section class="workbench" aria-label="Interactive example" data-lab="{{ key }}">
     <p>Enable JavaScript to edit the sample. The walkthrough and Python download also work without it.</p>
   </section>

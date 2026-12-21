@@ -23,13 +23,31 @@ function element(tag, text, cls) {
 }
 async function init(root) {
   const item = panels[root.dataset.lab];
-  const {fields, evaluate} = typeof item === "function" ? await item() : item;
+  const panel = typeof item === "function" ? await item() : item;
+  const trigger = root.closest("article")?.querySelector("[data-case]");
+  const sample = panel.scenario;
+  function showCase() {
+    const active = sample && location.hash === "#" + sample.id;
+    mount(root, panel, active ? sample : null);
+  }
+  if (sample && trigger) {
+    trigger.addEventListener("click", () => {
+      if (location.hash === "#" + sample.id) showCase();
+    });
+    window.addEventListener("hashchange", event => {
+      const anchor = "#" + sample.id;
+      if (location.hash === anchor || (new URL(event.oldURL).hash === anchor && !location.hash)) showCase();
+    });
+  }
+  showCase();
+}
+function mount(root, {fields, evaluate}, sample) {
   const form = element("form");
   const result = element("div", "", "answer");
   result.setAttribute("role", "status");
   result.setAttribute("aria-live", "polite");
   form.addEventListener("submit", e => e.preventDefault());
-  for (const [key, title, value, options] of fields) {
+  for (const [key, title, value, options] of sample?.fields ?? fields) {
     const label = element("label", title);
     let input;
     if (Array.isArray(options)) {
@@ -65,6 +83,29 @@ async function init(root) {
   const copy = element("button", "Copy result");
   copy.type = "button";
   actions.append(reset, copy);
+  if (sample) {
+    const share = element("button", "Copy example link");
+    share.type = "button";
+    share.onclick = async () => {
+      // Only share the named example. Never serialize pasted headers or markup.
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = sample.id;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        share.textContent = "Example link copied";
+      } catch {
+        const link = element("a", "Open example link");
+        link.href = url.href;
+        share.replaceWith(link);
+      }
+    };
+    actions.append(share);
+    const normal = element("a", "Original sample");
+    normal.href = location.pathname;
+    actions.append(normal);
+    form.append(element("small", "The link opens the starting example. Edits stay in this tab.", "wide"));
+  }
   form.append(actions);
   let output = "";
   copy.onclick = async () => {
@@ -85,7 +126,7 @@ async function init(root) {
         if (!el.validity.valid) throw Error("Enter whole numbers within the allowed limits.");
         data[el.name] = el.valueAsNumber;
       }
-      const {title, body, note, bars, preview, download} = evaluate(data);
+      const {title, body, note, bars, preview, download} = evaluate(data, sample?.id);
       result.append(element("strong", title));
       for (const [name, value, max] of bars || []) {
         const bar = element("div", name, "metric");
