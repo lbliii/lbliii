@@ -13,3 +13,11 @@ if __name__ == "__main__":
         result = highlight(source, lang)
         Path(f"{lang}.html").write_text(result, encoding="utf-8")
         print(lang, result[:100])
+
+    # Does the selector from our old theme, .highlight .kd, still match def?
+    for style in ("semantic", "pygments"):
+        fragment = highlight(samples["python"], "python", css_class_style=style)
+        matches = 'class="highlight"' in fragment and 'class="kd">def</span>' in fragment
+        print(style, "matches .highlight .kd:", matches)
+        assert matches == (style == "pygments")
+        Path(f"python-{style}.html").write_text(fragment, encoding="utf-8")

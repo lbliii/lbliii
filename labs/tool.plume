@@ -7,6 +7,9 @@ title = "Python example"
   <div class="crumb"><a href="/python-developer-tools/">← Python tools &amp; examples</a> / {{ name }}</div>
   <h1>{{ heading }}</h1>
   <p class="lead">{{ question }}</p>
+  {% if pair_question %}
+  <p class="pair-jump"><a href="#compare">Compare with {{ name }} → {{ pair_question }}</a></p>
+  {% end %}
   <p class="task">{{ task }}</p>
   {% if key == "chirp" %}
   <p id="history-restore" class="task"><a href="#history-restore" data-case>Try a Back navigation</a> where both requests carry <code>HX-Request</code>. Add <code>HX-History-Restore-Request</code> to <code>Vary</code> and compare the result.</p>
@@ -19,6 +22,30 @@ title = "Python example"
     <p>Enable JavaScript to edit the sample. The walkthrough and Python download also work without it.</p>
   </section>
   <p class="privacy">Inputs stay in this tab. <a href="/assets/labs/licenses.txt">Browser libraries</a></p>
+  {% if pair_question %}
+  <section class="comparison" id="compare" aria-labelledby="pair-title">
+    <small>Two cases · {{ name }}</small>
+    <h2 id="pair-title">{{ pair_question }}</h2>
+    <p>{{ pair_setup }}</p>
+    <fieldset>
+      <legend>Choose a case to compare the results</legend>
+      <label><input type="radio" name="case" value="first" checked> {{ pair_first }}</label>
+      <label><input type="radio" name="case" value="second"> {{ pair_second }}</label>
+      <div class="pair-results" aria-live="polite" aria-atomic="true">
+        <div><strong>{{ pair_baseline }}</strong>
+          <p class="first">{{ pair_left_a }}</p><p class="second">{{ pair_left_b }}</p>
+        </div>
+        <div><strong>{{ name }}{% if key == "pounce" %} · shared pool{% elif key == "kida" %} · dependency paths{% elif key == "zoomies" %} · client events{% end %}</strong>
+          <p class="first">{{ pair_right_a }}</p><p class="second">{{ pair_right_b }}</p>
+        </div>
+      </div>
+    </fieldset>
+    <p>{{ pair_takeaway }}</p>
+    <small>These two examples use fixed inputs. Edits in the tool above stay separate.</small>
+    <div class="actions"><a class="primary" href="#example">Run the comparison ↓</a>
+      <a href="{{ pair_guide }}">Read the {{ name }} guide →</a></div>
+  </section>
+  {% end %}
   <section class="walk">
     <h2>Follow the example</h2>
     <ol class="flow">{% for step in steps %}<li>{{ step }}</li>{% end %}</ol>

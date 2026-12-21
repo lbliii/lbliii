@@ -7,6 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from plume import Page
 from .catalog import BASE, LABS
+from .comparisons import CASES, Comparison
 from .studies import DATA, STUDIES, OBSERVATIONS, paired_charts
 
 ROOT = Path(__file__).parent
@@ -16,9 +17,13 @@ REPORTS = "python-benchmarks"
 def render(template, **context):
     if template == "list":
         context["count"] = str(len(context["cards"]))
+        context["pairs"] = [
+            dict(name=LABS[key].name, slug=LABS[key].slug, question=pair.question)
+            for key, pair in CASES.items()
+        ] if context["search"] else []
     data = []
     for name, value in context.items():
-        kind = {"steps":"list[str]", "cards":"list[Card]", "rows":"list[Row]", "repeat":"list[Row]"}.get(name,"str")
+        kind = {"steps":"list[str]", "cards":"list[Card]", "pairs":"list[Pair]", "rows":"list[Row]", "repeat":"list[Row]"}.get(name,"str")
         def encode(v):
             if isinstance(v, dict):
                 return "{" + ", ".join(f"{k} = {encode(x)}" for k, x in v.items()) + "}"
@@ -40,10 +45,14 @@ def prepare(page, templates):
     cards = []
     for key, lab in LABS.items():
         guide = lab.guide if lab.guide.startswith("https:") else BASE + lab.guide
+        case = CASES.get(key)
+        pair = {f"pair_{field}": getattr(case, field, "") for field in Comparison.__annotations__}
+        if case and not case.guide.startswith("https:"):
+            pair["pair_guide"] = BASE + case.guide
         add(lab.slug, lab.title, lab.question+" "+lab.task, render(
             "tool", key=key, name=lab.name, heading=lab.title, question=lab.question,
             task=lab.task, steps=list(lab.steps), finding=lab.finding, limit=lab.limit,
-            guide=guide, follow=lab.follow, study=lab.study))
+            guide=guide, follow=lab.follow, study=lab.study, **pair))
         cards.append(dict(name=lab.name,slug=lab.slug,heading=lab.title,summary=lab.question))
     title = "Python developer tools and examples"
     intro = "Start with a question, try the sample in your browser and download the small Python project behind it."

@@ -4,7 +4,11 @@
 # ///
 from patitas import Heading, extract_text, parse
 
-page = parse("# Handbook\n\n```sh\n# Install\n```\n\n## Run")
-for node in page.children:
-    print(type(node).__name__, extract_text(node))
-assert [extract_text(node) for node in page.children if isinstance(node, Heading)] == ["Handbook", "Run"]
+for body in ("# Install", "```sh\n# Install\n```"):
+    source = "# Handbook\n\n" + body + "\n\n## Run"
+    scanned = [line.lstrip("# ") for line in source.splitlines() if line.startswith("#")]
+    page = parse(source)
+    headings = [extract_text(n) for n in page.children if isinstance(n, Heading)]
+    print("Line scan:", scanned, "| Patitas:", headings)
+    assert scanned == ["Handbook", "Install", "Run"]
+    assert headings == (scanned if body.startswith("#") else ["Handbook", "Run"])

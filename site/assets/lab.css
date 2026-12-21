@@ -60,3 +60,44 @@
  .lab textarea{font-size:16px}
  .lab .actions button{padding:10px}
 }
+
+/* Fixed pairs work offline and independently of the editable workbench. */
+.lab .pair-jump { margin: 1em 0; font-size: 1.05rem }
+.lab .comparison {
+  margin: 3rem 0;
+  padding: clamp(16px, 4vw, 38px);
+  scroll-margin-top: 6rem;
+  background: #fffcf6;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+}
+.lab .comparison h2 { margin: .3em 0 .5em; max-width: 30ch; text-wrap: balance }
+.lab .comparison p { max-width: 66ch }
+.lab .comparison fieldset { min-width: 0; border: 0; margin: 1.25rem 0; padding: 0 }
+.lab .comparison legend { font-size: 1rem; padding: 0; margin-bottom: .6rem }
+.lab .comparison label {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  padding: 10px 14px;
+  margin: 0 4px 8px 0;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lab .comparison input { width: 1rem; height: 1rem; margin: 0; padding: 0; accent-color: var(--rust) }
+.lab .comparison label:has(:checked) { background: #f3e6d7; border-color: var(--rust) }
+.lab .pair-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: .6em }
+.lab .pair-results > div { padding: clamp(14px, 2.6vw, 26px); background: #f3eee4; color: #182e30 }
+.lab .pair-results > div + div { background: #182e30; color: #fffaf1 }
+.lab .pair-results strong { color: inherit; font-size: 1rem }
+.lab .pair-results p { font: 500 1.1rem/1.5 var(--mono); color: inherit; margin: .5em 0 0 }
+.lab .comparison fieldset:has([value="first"]:checked) .second,
+.lab .comparison fieldset:has([value="second"]:checked) .first { display: none }
+.lab .comparison .actions { margin-top: 1.25rem }
+@media (max-width: 620px) {
+  .lab .pair-results { grid-template-columns: minmax(0,1fr) }
+}
+.lab .pair-index { margin: 1.5rem 0; scroll-margin-top: 6rem }
+.lab .pair-index summary { font-weight: 600; cursor: pointer; color: var(--rust) }
+.lab .pair-index li { margin: .7em 0; line-height: 1.55 }
