@@ -1,5 +1,27 @@
-# Trace a Furatena documentation index
+# Does the chapter list follow a rename?
 
-[Try the llms.txt checker](https://lbliii.github.io/lbliii/llms-txt-checker/). Paste the index and examine the resolved destinations before requesting any URLs.
+[Open the llms.txt checker and switch between the two builds](https://lbliii.github.io/lbliii/llms-txt-checker/#compare).
+Choose **Rename to Quick start**. Both links still reach `/install.md`.
+Only the rebuilt index shows the name a reader will now look for.
 
-Run `uv run --python 3.14t --script run.py` from this folder. The script builds a temporary Field manual with one installation guide. It then renames the chapter and checks that the rebuilt index says Quick start while the URL stays the same. The first file lists the Handbook mount. The mount index contains the link to the guide. See [Furatena’s deployment reference](https://furatena.dev/docs/operations/deploy/#machine-readable-endpoints) for the other files to check.
+## Run the export yourself
+
+In the checker, choose **Run the comparison** and download the example.
+Unzip it and run this command inside the folder with `docs.yaml`, `install.md`
+and `run.py`.
+
+```sh
+uv run --python 3.14t --script run.py
+```
+
+The script creates two temporary copies of a one-page manual. Each build
+checks that the root index leads to the Handbook and that the chapter
+file exists. Look for these lines in the output.
+
+```text
+Saved list: [Install](/install.md)  | Generated: [Install](/install.md)
+Saved list: [Install](/install.md)  | Generated: [Quick start](/install.md)
+```
+
+The link label comes from the manual. To check the files after publishing,
+[follow both indexes in the deployment guide](https://furatena.dev/docs/operations/deploy/#does-a-renamed-chapter-update-llmstxt).
