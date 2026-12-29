@@ -281,7 +281,7 @@ wheels = [
 
 [[package]]
 name = "furatena"
-version = "0.8.4"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bengal-chirp", extra = ["forms", "sessions"] },
@@ -301,9 +301,9 @@ dependencies = [
     { name = "resvg-py" },
     { name = "tinycss2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ee/60/313697bcef8649c2e4c1ec237f006d5b27e3d7a7339bfe8830337ddc86c3/furatena-0.8.4.tar.gz", hash = "sha256:ad69333b7244018f32f23e2460881b4d1af1a67ea3560dd7503e3d4b8b998815", size = 3090685, upload-time = "2026-12-20T21:54:02.586Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c2/bf/f1df1a30150de002f83ae2edfe807969a9f28e47742e642c0995bf0792f5/furatena-0.10.0.tar.gz", hash = "sha256:49708602133090d31ba2d1690f94313e77207327ad085c62f901d003cbb777f4", size = 3766455, upload-time = "2026-12-29T19:53:33.937Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/33/96c224640efe56518a7119396dc48c9d60fd46e18e57a7669a5bd42bf281/furatena-0.8.4-py3-none-any.whl", hash = "sha256:1fdae606a1094a73bb5a677faacc35253953be9a735618a9427290a96eaf8ffb", size = 2782207, upload-time = "2026-12-20T21:54:00.922Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/0b/e3b140ec3e5788b2250aff9e29f7da4ae334d6763571db68eab00c7f565a/furatena-0.10.0-py3-none-any.whl", hash = "sha256:6c8cefe39988f44df50e3339b66c84f8f0a0911545580c9078f8228498cc49fe", size = 3383743, upload-time = "2026-12-29T19:53:32.264Z" },
 ]
 
 [[package]]
@@ -387,7 +387,7 @@ dependencies = [
 requires-dist = [
     { name = "brotli", specifier = ">=1" },
     { name = "fonttools", specifier = ">=4" },
-    { name = "furatena", specifier = "==0.8.4" },
+    { name = "furatena", specifier = "==0.10.0" },
     { name = "kida-templates", specifier = ">=0.15" },
     { name = "pillow", specifier = ">=12" },
     { name = "plume-pages", specifier = ">=0.4,<0.5" },
@@ -408,14 +408,14 @@ wheels = [
 
 [[package]]
 name = "patitas"
-version = "0.7.1"
+version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a3/c6/365f33efa901604c731ad97541698ad5e61577e40c270e5cf282b23a2acb/patitas-0.7.1.tar.gz", hash = "sha256:ad05721f5784734e3b2065c5513f1f12b443955d97357ba03405afa5a79c26d6", size = 349584, upload-time = "2026-12-20T20:35:22.945Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/7c/6e03ba36471df3e96714e1b7ab6a5b9ccd3bec6690d37ea7ccd52ab8e59f/patitas-0.7.3.tar.gz", hash = "sha256:c8911ee741b9b77668ab1ee6565878c8fc068e358e4e27900a807a0e33876b2f", size = 351913, upload-time = "2026-12-21T00:45:21.857Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8d/fa/d54f0520fb45c73a2345fc6e61e772bce0608a950ab73e86ebb2dbd66bcc/patitas-0.7.1-py3-none-any.whl", hash = "sha256:2d0e665171aa82685eb45bd7666d55e3011e1be41574c72dca267f971a8974f7", size = 268835, upload-time = "2026-12-20T20:35:21.466Z" },
+    { url = "https://files.pythonhosted.org/packages/31/35/6128c1afef2347c284cc7bfa279368f1db5dc7374270202955cfca6a8be5/patitas-0.7.3-py3-none-any.whl", hash = "sha256:ef989b050c675784a8f054d81890f69103d3a3be3b0979d6c9a3a97596d6c447", size = 269708, upload-time = "2026-12-21T00:45:20.589Z" },
 ]
 
 [package.optional-dependencies]

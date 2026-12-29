@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.14,<3.15"
-# dependencies = ["furatena==0.8.4"]
+# dependencies = ["furatena==0.10.0"]
 # ///
 """Rename one chapter and see which index changes on a fresh export."""
 from pathlib import Path
