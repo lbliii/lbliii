@@ -281,7 +281,7 @@ wheels = [
 
 [[package]]
 name = "furatena"
-version = "0.10.1"
+version = "0.10.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bengal-chirp", extra = ["forms", "sessions"] },
@@ -301,9 +301,9 @@ dependencies = [
     { name = "resvg-py" },
     { name = "tinycss2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/da/b9220d9cce67a59fb83e63890d60aa28762f56b545f7219d66cef0814a9d/furatena-0.10.1.tar.gz", hash = "sha256:0de3aa272ae300b0bc7f927b19cd6d622fba3c29d042f88d54592bce620df795", size = 3769851, upload-time = "2026-12-30T13:11:19.271Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/05/27f6b52be760417399952f206611bdddc55fc4e49033c9244bcc1462ab0c/furatena-0.10.2.tar.gz", hash = "sha256:e186a2d1d94536d293248549a1f3cd49cfb60f2251b3a1ad00dee748e8331e2e", size = 3791775, upload-time = "2026-12-30T17:14:54.151Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/b3/f4c82cd06fa3f5ea26694c6445fd414badbadfaf87ee12f321fde701f5c1/furatena-0.10.1-py3-none-any.whl", hash = "sha256:ea1f8dea1941068f4adbd08dc21d2869d4e8e42660edd5d944734e7495852c96", size = 3385570, upload-time = "2026-12-30T13:11:17.649Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/1a/62eed584dcf31d2ec0985f5d5be817601d5f81e2c26fa2e32aeae30ad2d1/furatena-0.10.2-py3-none-any.whl", hash = "sha256:391476537fb19d8ebbb8ac12ba860bc9df43808da51f50e2ff73d3f2a372542d", size = 3406498, upload-time = "2026-12-30T17:14:52.433Z" },
 ]
 
 [[package]]
@@ -387,7 +387,7 @@ dependencies = [
 requires-dist = [
     { name = "brotli", specifier = ">=1" },
     { name = "fonttools", specifier = ">=4" },
-    { name = "furatena", specifier = "==0.10.1" },
+    { name = "furatena", specifier = "==0.10.2" },
     { name = "kida-templates", specifier = ">=0.15" },
     { name = "pillow", specifier = ">=12" },
     { name = "plume-pages", specifier = ">=0.4,<0.5" },
