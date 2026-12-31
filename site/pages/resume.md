@@ -53,7 +53,7 @@ My **in-house game development platform** gives both titles shared Swift package
 
 I built and maintain a [stack for free-threaded Python](/stack/). **[Bengal](https://lbliii.github.io/bengal/)** builds static sites. [Patitas](https://lbliii.github.io/patitas/) parses Markdown, [Rosettes](https://lbliii.github.io/rosettes/) highlights code, and [Kida](https://lbliii.github.io/kida/) renders templates. [Chirp](https://lbliii.github.io/chirp/) serves web apps with [Pounce](https://lbliii.github.io/pounce/). [Perch](https://github.com/lbliii/chirp/tree/main/desktop) brings Chirp apps to macOS.
 
-**[Furatena](https://furatena-production.up.railway.app/)** is the docs platform your agent runs end to end: draft, publish, test, measure, and fix, with proof each step worked. It [publishes this portfolio](https://github.com/lbliii/lbliii/blob/main/SITE.md).
+**[Furatena](https://furatena.dev/)** is the docs platform your agent runs end to end: draft, publish, test, measure, and fix, with proof each step worked. It [publishes this portfolio](https://github.com/lbliii/lbliii/blob/main/SITE.md).
 
 **[MCPortal](https://mcportal.lol/)** is an MCP server with an MCP Apps UI that renders inline in Claude, Codex, and other MCP hosts, opening GitHub repos, docs sites, and `llms.txt` inside the chat.
 
