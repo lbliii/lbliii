@@ -12,7 +12,7 @@ I built [Orrery](https://orrery.lol/) so agents can find and call MCP tools with
 
 [Patitas](https://github.com/lbliii/patitas) parses the document. [Rosettes](https://github.com/lbliii/rosettes) highlights the code. [Kida](https://github.com/lbliii/kida) renders the templates. [Chirp](https://github.com/lbliii/chirp) handles the request and [Pounce](https://github.com/lbliii/pounce) serves it.
 
-I use [Furatena](https://github.com/lbliii/furatena) to generate static sites like [this portfolio](https://lbliii.github.io/lbliii/) and publish live documentation apps. [Plume](https://github.com/lbliii/plume) keeps a page’s data, layout and interactions together. [Perch](https://github.com/lbliii/chirp/tree/main/desktop) brings Chirp apps to macOS.
+[Furatena](https://github.com/lbliii/furatena) is the docs platform your agent runs end to end: draft, publish, test, measure, and fix, with proof each step worked. I use it to build [this portfolio](https://lbliii.github.io/lbliii/) and live documentation apps. [Plume](https://github.com/lbliii/plume) keeps a page’s data, layout and interactions together. [Perch](https://github.com/lbliii/chirp/tree/main/desktop) brings Chirp apps to macOS.
 
 When a page breaks, start with the symptom. [Check the documentation build](https://lbliii.github.io/lbliii/python-docs-troubleshooting/) or [trace the web request](https://lbliii.github.io/lbliii/python-web-troubleshooting/).
 
