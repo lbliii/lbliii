@@ -19,7 +19,7 @@ value = [
   { name = "Patitas", layer = "Markdown", story = "Patitas takes a document apart. A heading, a paragraph and a code sample each get a place in a tree that other tools can read before a single line of HTML exists.", source = "patitas", example = "https://github.com/lbliii/patitas/tree/main/examples/ast", label = "Inspect a document tree" },
   { name = "Rosettes", layer = "Syntax highlighting", story = "When Patitas finds a code sample, Rosettes can identify the strings, keywords and comments inside it. The site gets to choose how those pieces look.", source = "rosettes", example = "/posts/rosettes-free-threading-syntax-highlighter/", label = "Follow a code sample" },
   { name = "Kida", layer = "Templates", story = "I wanted to ask a template which data it needs. Kida can tell me which parts of a page depend on the site menu, for example, so I know what to redraw when it changes.", source = "kida", example = "/posts/kida-static-analysis-templates/", label = "Look inside a template" },
-  { name = "Furatena", layer = "Content publishing", story = "I use Furatena to generate this static site and run live documentation apps. Both start with a catalog of Markdown files. The same entry can become a web page, a search result or a clean copy for an AI tool.", source = "furatena", example = "/#tools", label = "See how this site is built" }
+  { name = "Furatena", layer = "Content publishing", story = "Furatena is the docs platform your agent runs end to end: draft, publish, test, measure, and fix, with proof each step worked. I use it to build this static site and run live documentation apps.", source = "furatena", example = "/#tools", label = "See how this site is built" }
 ]
 
 [applications]
@@ -55,7 +55,7 @@ value = [
   <div class="entry-body">
     <p>{{ item.story }}</p>
     <a href="{{ item.example }}">{{ item.label }} →</a>
-    {% if item.name == "Furatena" %}<a href="https://furatena.dev/agents/">Inspect a missed documentation search →</a>{% end %}
+    {% if item.name == "Furatena" %}<a href="https://furatena.dev/docs/authoring/lifecycle-workflow/">See how to move a page from draft to publication →</a>{% end %}
     {% if item.name == "Milo" %}<a href="https://lbliii.github.io/milo-cli/docs/build-clis/mcp/">Verify a Python command as an MCP tool →</a>{% end %}
     {% if item.name == "Plume" %}<a href="https://lbliii.github.io/plume/docs/review/">Compare shared and local edits in Plume →</a>{% end %}
     <a aria-label="{{ item.name }} source on GitHub" href="https://github.com/lbliii/{{ item.source }}">Source ↗</a>
