@@ -169,6 +169,14 @@ def prepare(app, drafts):
             )
         )
 
+    # The same visibility check controls the archive and the cover.
+    selected = []
+    for story in yaml.safe_load((SITE / "featured.yaml").read_text()):
+        if story["slug"] in titles:
+            selected.append(dict(story, number=f"{len(selected) + 1:02}"))
+    feature = (SITE / "templates/featured-notes.html").read_text()
+    rendered = Environment().from_string(feature).render(notes=selected)
+    (app / "templates/featured.html").write_text("{% raw %}" + rendered + "{% endraw %}")
     notes.sort(key=lambda post: post["date"], reverse=True)
 
     def listing(items):
@@ -185,8 +193,8 @@ def prepare(app, drafts):
         )
     page(
         "posts",
-        "Field notes on Python, web apps and documentation",
-        "Read engineering stories about Python request handling, rendering templates and publishing documentation that readers can search.",
+        "Field notes on developer tools, agents and documentation",
+        "Experiments in developer tools, from tracing generated documentation to testing how agents choose a tool.",
         "<ul>\n" + "\n".join(archive) + "\n</ul>",
     )
     topics = yaml.safe_load((SITE / "topics.yaml").read_text())
@@ -216,7 +224,7 @@ def rss(notes, dest):
     channel = ET.SubElement(rss, "channel")
     ET.SubElement(channel, "title").text = "Lawrence Lane · Field notes"
     ET.SubElement(channel, "link").text = URL + "/posts/"
-    ET.SubElement(channel, "description").text = "Writing on Python and documentation."
+    ET.SubElement(channel, "description").text = "Writing on developer tools, agents and documentation."
     for post in notes:
         if post["draft"]:
             continue

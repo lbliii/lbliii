@@ -1,6 +1,8 @@
 # Lawrence Lane · @lbliii
 
-I'm LB, a technical writer and documentation engineer in New York. I build the tools that take a sentence from my editor to your browser.
+I’m LB, a developer tools engineer in New York. At NVIDIA I build [DocsFab](https://docs.nvidia.com/docsfab/about) to help writers check docs against code.
+
+If one tool already knows something, why make the next one guess?
 
 [Field notes](https://lbliii.github.io/lbliii/posts/) · [The Bengal Project](https://lbliii.github.io/lbliii/stack/) · [Projects](https://lbliii.github.io/lbliii/projects/) · [Résumé](https://lbliii.github.io/lbliii/resume/) · [LinkedIn](https://www.linkedin.com/in/mrlawrencelane/)
 

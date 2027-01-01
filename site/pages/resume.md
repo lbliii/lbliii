@@ -2,7 +2,7 @@
 title: Résumé
 description: Lawrence Lane, Senior Content Engineer at NVIDIA. Documentation platforms, AI agents, and open-source tools for developers.
 ---
-**Documentation platforms, AI agents & developer experience**
+**Developer tools engineer · Documentation systems and AI agents**
 
 New York City area · [LinkedIn](https://www.linkedin.com/in/mrlawrencelane/) · [GitHub](https://github.com/lbliii)
 

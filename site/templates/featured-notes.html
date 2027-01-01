@@ -1,0 +1,3 @@
+{% for note in notes %}
+<a class="note" href="/{{ note.slug }}/"><span class="num">{{ note.number }}</span><h3>{{ note.headline }}</h3><p>{{ note.summary }}</p><svg class="arrow" aria-hidden="true"><use href="#arr"/></svg></a>
+{% end %}
