@@ -2,7 +2,7 @@
 type: blog
 title: "Where did this example in llms.txt come from?"
 date: '2027-01-01'
-draft: true
+draft: false
 tags:
 - blood
 - documentation
@@ -85,7 +85,7 @@ That tells me where the edit went. I haven’t tested what an HTTP client would 
 
 ## Try a different line
 
-With Blood 0.0.30 and a checkout of [Kekkei](https://github.com/lbliii/kekkei), you can replay the comparison offline.
+With Blood 0.0.30 and a checkout of [the Kekkei beta](https://github.com/lbliii/kekkei/releases/tag/v0.1.0-beta.1), you can replay the comparison offline.
 
 ```sh
 blood run bloodweb.main -- demo
@@ -101,6 +101,6 @@ This one takes you to [the declaration of InputOptions](https://github.com/anoma
 
 There’s one more way to get this wrong. Line 290 in the file on my laptop can be a different example from line 290 in the build I traced. Pass `--check-file` with the path to the copy you’re reading and Kekkei will refuse the lookup if the bytes differ. I’d much rather get that error than send an agent to the wrong file with a very convincing line number.
 
-[Repeat the builds and edits](https://github.com/lbliii/kekkei/blob/main/docs/blood-web.md#repeat-the-experiment) if you want to test the collector itself. It depends on one particular version of the Blood Web example site. The part I’d like to keep is small enough to explain without the collector.
+[Repeat the builds and edits](https://github.com/lbliii/kekkei/blob/v0.1.0-beta.1/docs/blood-web.md#repeat-the-experiment) if you want to test the collector itself. It depends on one particular version of the Blood Web example site. The part I’d like to keep is small enough to explain without the collector.
 
 In [Milo](/posts/the-ir-is-the-product/) I wanted a command and its schema to agree about a parameter. Here I want to go the other way. I have the published example in front of me. Take me back to the line that asked for it.
