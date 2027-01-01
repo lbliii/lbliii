@@ -1,4 +1,7 @@
 # Display in this order when the essay is in the current export.
+- slug: posts/why-did-a-capital-n-change-16-pages
+  headline: Why did a capital N change 16 pages?
+  summary: I changed one letter in a tutorial. The authentication guide changed, too.
 - slug: posts/where-did-this-example-come-from
   headline: Where did this example in llms.txt come from?
   summary: I changed 409 to 410 in a Blood Web example. Five files changed. The build manifest stayed identical.

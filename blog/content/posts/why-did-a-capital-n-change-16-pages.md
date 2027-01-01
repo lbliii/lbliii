@@ -2,7 +2,7 @@
 type: blog
 title: "Why did a capital N change 16 pages?"
 date: '2027-01-01'
-draft: true
+draft: false
 tags:
 - blood
 - documentation
