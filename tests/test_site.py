@@ -69,6 +69,19 @@ class Profile(unittest.TestCase):
         note = next(PUBLIC.glob("posts/*/index.html"))
         self.assertIn('href="/lbliii/posts/" aria-current="location"', note.read_text())
 
+    def test_kekkei_feature(self):
+        projects = (PUBLIC / "projects/index.html").read_text()
+        profile = (ROOT / "README.md").read_text()
+        repo = "https://github.com/lbliii/kekkei"
+        article = "/posts/why-did-a-capital-n-change-16-pages/"
+        self.assertIn(f'href="{repo}"', projects)
+        self.assertIn(f'href="{repo}#try-it-offline"', projects)
+        self.assertIn(f'href="/lbliii{article}"', projects)
+        self.assertIn('href="/lbliii/posts/where-did-this-example-come-from/"', projects)
+        self.assertIn(f"[Kekkei]({repo})", profile)
+        self.assertIn(f"({repo}#try-it-offline)", profile)
+        self.assertIn(f"({URL}{article})", profile)
+
     def test_orrery_feature(self):
         home = (PUBLIC / "index.html").read_text()
         featured = home.split('id="featured"', 1)[1].split("</section>", 1)[0]

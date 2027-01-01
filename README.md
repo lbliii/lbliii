@@ -6,6 +6,12 @@ If one tool already knows something, why make the next one guess?
 
 [Field notes](https://lbliii.github.io/lbliii/posts/) · [The Bengal Project](https://lbliii.github.io/lbliii/stack/) · [Projects](https://lbliii.github.io/lbliii/projects/) · [Résumé](https://lbliii.github.io/lbliii/resume/) · [LinkedIn](https://www.linkedin.com/in/mrlawrencelane/)
 
+## Kekkei · From a published example back to the code
+
+I built [Kekkei](https://github.com/lbliii/kekkei) in Blood to answer a question I keep running into. When an agent finds a mistake in `llms.txt`, where do I fix it?
+
+Kekkei follows the example back to its source and shows which copies changed after a rebuild. [Try the offline demo](https://github.com/lbliii/kekkei#try-it-offline) or read [why one capital letter changed 16 pages](https://lbliii.github.io/lbliii/posts/why-did-a-capital-n-change-16-pages/).
+
 ## Tools for agents
 
 I built [Orrery](https://orrery.lol/) so agents can find and call MCP tools without installing each one. [Try World Time](https://orrery.lol/how-it-works) to see how to check a signed result, or [read the source](https://github.com/lbliii/orrery).
