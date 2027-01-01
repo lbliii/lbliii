@@ -38,7 +38,25 @@ The workflow checks pull requests and deploys only from main. Keep unapproved dr
 
 The Bengal Project roadmap lives in `site/bengal.plume`. Edit the two lists of built tools and the list of ideas there. The build renders the page at `/stack/` and reuses its progress block on the homepage. The three islands in `site/assets/bengal-atlas.jpg` are an AI-generated engraving. Their chapter links work without JavaScript.
 
-The Bengal stack section lives in `site/templates/stack.html`. The two-color library marks are artwork for this site. The Furatena symbol adapts its existing paired figures. The three diagrams use native radio buttons and CSS, so readers can follow a path without a JavaScript runtime. Each diagram shows a typical path through selected libraries, not a package dependency graph.
+The Projects page keeps its library marks and request diagrams in `site/templates/stack.html`. The two-color library marks are artwork for this site. The Furatena symbol adapts its existing paired figures. The three diagrams use native radio buttons and CSS, so readers can follow a path without a JavaScript runtime. Each diagram shows a typical path through selected libraries, not a package dependency graph.
+
+## Reviewing a connected change
+
+Use a single claim a reader can check. On this site the cover says I built the tools that publish it. The blueprint follows one heading all the way from Markdown to its live anchor. That connection is the part to protect when editing the art, copy or build.
+
+- Keep shared navigation in `site/templates/shell.html`. The cover uses `cover.css`, inner pages use `site.css`, and both load `edition.css`. Keep the warm paper, ink and orange consistent. The pen and orrery identify sections. Keep the article body quiet enough for a long read.
+- Generate demonstrations from the library under discussion. `cover_examples.py` runs Milo, Kida and Patitas during the build. `site/templates/examples.html` displays the two captured states. The browser switches states without executing Python. Keep example text escaped and verify the compiled page still shows literal template syntax.
+- Give an essay a concrete entry point. A question about reading the clock leads into the Blood article. Keep the canonical title, author and date on the article and in the archive. Distinguish experiments from shipped fixes.
+- Check the reader’s route on a wide and a narrow screen. Open **How this site works**, choose Kida, then follow the heading into the article. Check its contents link, go back to Writing, search for a topic, clear the search, and open a different article. Check a code block, a long title, the project list, the tools gallery and résumé print styles.
+- Build the public export as well as the file preview. Verify that only public writing appears in the feed and sitemap, that internal links work under the project prefix, and that preview links stay local. The preview bundles the lab code into one classic script for local files. Production retains the split modules.
+
+Run the same discovery audit as Pages after a production build.
+
+```sh
+node --test labs/troubleshooting.test.mjs
+python3 -I .github/discovery/test_audit.py
+python3 -I .github/discovery/audit.py dist/lbliii https://lbliii.github.io/lbliii/ --baseline .github/discovery/baseline.json
+```
 
 ## Writing a field note
 

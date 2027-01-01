@@ -88,7 +88,7 @@ function mount(root, {fields, evaluate}, sample) {
     share.type = "button";
     share.onclick = async () => {
       // Only share the named example. Never serialize pasted headers or markup.
-      const url = new URL(location.href);
+      const url = new URL(document.querySelector('link[rel="canonical"]')?.href ?? location.href);
       url.search = "";
       url.hash = sample.id;
       try {

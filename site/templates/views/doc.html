@@ -4,15 +4,45 @@
   {% include "atlas.html" %}
 {% else %}
 <article id="page-root" class="inner {{ node.slug }}">
-  {% if node.slug == "posts" %}<div class="section-head"><h1>{{ node.title }}</h1><a href="/rss.xml">RSS ↗</a></div>
-  {% elif node.slug == "resume" %}<div class="section-head"><h1>Lawrence Lane</h1><button type="button" onclick="window.print()">Print / Save PDF ↗</button></div>
+  {% if node.slug == "posts" %}
+    <div class="spread">
+      <div><h1>Field <em>notes.</em></h1><p>What I learned building the tools behind this site, where they broke, and what changed my mind.</p>
+      <div class="links"><a href="/posts/how-we-work-together/">How I direct coding agents →</a><a href="/rss.xml">RSS ↗</a></div></div>
+      {% include "nib.html" %}
+    </div>
+    <div class="searchbar">
+    <label for="search-notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="sr">Search writing</span></label>
+    <input type="search" autocomplete="off" id="search-notes" placeholder="Find an essay or topic">
+    <button id="clear" hidden>Clear</button><span id="found" role="status"></span></div>
+    <p id="empty" hidden>No essays match this search. Try “Milo” or “Python”.</p>
+    <div class="archive prose">{{ node | doc_body }}</div>
+  {% elif node.slug == "projects" %}
+    <div class="spread showcase">
+      <div><h1>Projects<span>.</span></h1><p>I build publishing tools, make games, and give agents a way to find and use software.</p>
+      <div class="links"><a href="/stack/">The Bengal Project →</a><a href="/python-developer-tools/">Try the tools →</a></div></div>
+      <a class="planet" href="https://orrery.lol/">{% include "orrery.html" %}<small>Fig. 02 &nbsp; Orrery ↗</small></a>
+    </div>
+    <nav class="jump" aria-label="Project collections"><a href="#ai-docs-for-agents">01 &nbsp; Agents</a><a href="#the-python-stack">02 &nbsp; Python</a><a href="#side-projects">03 &nbsp; Side projects</a><a href="#built-with-chirp">04 &nbsp; Chirp apps</a></nav>
+    <div class="prose">{{ node | doc_body }}</div>
+    {% include "stack.html" %}
+  {% elif node.slug == "resume" %}
+    <div class="section-head"><h1>Lawrence Lane<span>.</span></h1><button class="round" type="button" onclick="window.print()">Print / Save PDF ↗</button></div>
+    <div class="prose">{{ node | doc_body }}</div>
+  {% elif node.slug == "about" %}
+    <div class="spread"><div><h1>Call me <em>LB.</em></h1><p>Lawrence Lane, documentation engineer in New York. I’ve spent more than nine years writing for developers.</p><div class="links"><a href="/resume/">Résumé →</a><a href="/contact/">Get in touch →</a></div></div>
+    <img class="about-art" src="/assets/orbit.png" width="1536" height="1024" alt="A leaping Bengal against an orange sun."></div>
+    <div class="prose bio-grid">{{ node | doc_body }}</div>
+  {% elif node.slug == "contact" %}
+    <div class="spread"><div><h1>Get in <em>touch.</em></h1><div class="prose">{{ node | doc_body }}</div><div class="links"><a class="round" href="https://www.linkedin.com/in/mrlawrencelane/">Find me on LinkedIn ↗</a><a href="/projects/">All projects →</a></div></div>
+    {% include "nib.html" %}</div>
+  {% elif node.slug.startswith("tags/") %}
+    <a class="back" href="/posts/">← All writing</a>
+    <h1>{{ node.title }}</h1><div class="archive prose">{{ node | doc_body }}</div>
   {% else %}
-    {% if node.slug == "projects" %}<a class="back" href="/">← Home</a>
-    {% elif node.slug == "about" or node.slug == "contact" %}<a class="back" href="/">← Home</a>
-    {% else %}<a class="back" href="/posts/">← All writing</a>{% end %}
+    <a class="back" href="{% if node.slug.startswith('posts/') %}/posts/{% else %}/python-developer-tools/{% end %}">{% if node.slug.startswith("posts/") %}← All writing{% else %}← Tools and examples{% end %}</a>
     <h1>{{ node.title }}</h1>
+    <div class="read-body"><div class="prose">{{ node | doc_body }}</div><!-- contents --></div>
   {% end %}
-  <div class="prose">{{ node | doc_body }}</div>
 </article>
 {% end %}
 {% end %}
