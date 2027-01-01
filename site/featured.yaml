@@ -1,0 +1,10 @@
+# Display in this order when the essay is in the current export.
+- slug: posts/a-stricter-language-as-a-lens
+  headline: Why was my template engine reading the clock?
+  summary: A scratch port to Blood exposed work Kida did on every render. I fixed it in Python.
+- slug: posts/the-ir-is-the-product
+  headline: The IR is the product
+  summary: I wrote Milo so I’d only have to describe a command once. Then the CLI and the schema disagreed.
+- slug: posts/my-search-tests-passed-a-held-out-eval-disagreed
+  headline: When should a search return nothing?
+  summary: My tests passed. Then Orrery returned tools for 83 of the 100 searches that should have come up empty.

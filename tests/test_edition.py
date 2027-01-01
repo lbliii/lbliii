@@ -16,6 +16,16 @@ SITE = ROOT / "dist/lbliii"
 
 
 class Edition(unittest.TestCase):
+    def test_featured_notes_use_only_visible_posts(self):
+        import yaml
+
+        stories = yaml.safe_load((ROOT / "site/featured.yaml").read_text())
+        expected = [s["slug"] for s in stories if (SITE / s["slug"] / "index.html").exists()]
+        home = (SITE / "index.html").read_text()
+        links = re.findall(r'<a class="note" href="/lbliii/([^"]+)/">', home)
+        self.assertTrue(links)
+        self.assertEqual(links, expected)
+
     def test_samples_survive_the_outer_template(self):
         home = (SITE / "index.html").read_text()
         self.assertIn('data-sample="Milo">', home)

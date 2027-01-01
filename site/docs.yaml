@@ -1,7 +1,7 @@
 site:
   name: Lawrence Lane
-  tagline: Documentation engineer and AI tooling builder
-  description: Building docs and tools that AI agents can use—MCP servers, agent skills, evaluation harnesses, and a free-threaded Python publishing stack.
+  tagline: Developer tools engineer
+  description: I’m Lawrence Lane, a developer tools engineer. I build DocsFab at NVIDIA and open source tools that keep code, documentation and agent interfaces in sync.
 presentation:
   layout: vanilla
 mounts:

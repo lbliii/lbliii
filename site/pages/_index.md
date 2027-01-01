@@ -1,5 +1,5 @@
 ---
-title: Lawrence Lane — AI Tooling & Documentation Engineering
-description: I build docs and tools that AI agents can actually use—Orrery, MCPortal, DocsFab at NVIDIA, Furatena, Plume, and the Bengal Project.
+title: Lawrence Lane — Developer Tools Engineer
+description: I’m Lawrence Lane, a developer tools engineer. I build DocsFab at NVIDIA and open source tools that keep code, documentation and agent interfaces in sync.
 ---
-I’m LB, a Senior Content Engineer for AI and Automation at NVIDIA in New York. I build documentation platforms, MCP servers, and agent workflows so humans and AI agents can read, check, and ship docs together.
+I’m Lawrence Lane, a developer tools engineer. I build DocsFab at NVIDIA and open source tools that keep code, documentation and agent interfaces in sync.
