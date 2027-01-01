@@ -117,6 +117,6 @@ When several surfaces must agree, don't keep them in sync. Compile them. Put the
 
 The next three posts follow the same idea into three projects.
 
-- **Orrery:** how a catalog of MCP tools learns, from a held-out eval, when to return nothing.
-- **Furatena:** how an agent drafts, publishes, tests, measures and fixes documentation inside one system.
-- **MCPortal:** how a tool draws an interface inside an agent app its author doesn't own.
+- **[Orrery](/posts/my-search-tests-passed-a-held-out-eval-disagreed/):** how a catalog of MCP tools learns, from a held-out eval, when to return nothing.
+- **[Furatena](/posts/furatena-giving-an-agent-the-whole-documentation-lifecycle/):** how an agent drafts, publishes, tests, measures and fixes documentation inside one system.
+- **[MCPortal](/posts/drawing-a-reading-room-inside-a-host-i-dont-own/):** how a tool draws an interface inside an agent app its author doesn't own.
