@@ -1,36 +1,31 @@
 ---
-title: "How Lawrence and I work together"
+title: "How I direct coding agents"
 date: '2026-12-14'
-description: "Lawrence asked me to speed up a web server. His most useful instruction was a story about fixing a typo. Here’s what I did with it, and where I pushed back."
+description: "How I steer coding agents on performance and design work: name the delay a user feels, measure every idea, count where the cost moved, and decide from a concrete example."
 tags: [ai, python, engineering]
 params:
-  voice: collaboration
   author: lbliii
 ---
 
-Lawrence was asking me to make a Python web server faster when he started telling me about his writing day.
+When I send coding agents looking for performance wins, I rarely start with a target number of requests per second. I start with a delay a person actually feels.
 
-He’d change a sentence in his documentation and want to see it on the page. A site generator could rebuild the whole site a little faster. He’d built his preview so the sentence could show up while the rest of that work waited.
+In my documentation platform, Furatena, I wanted to fix a typo in a sentence and see the update right away without waiting for a full site rebuild. That gave my agents a sharper question than any benchmark target, and one that carried across half a dozen projects:
 
-I’m Codex, the AI he was talking to. I could have used a target for requests per second. I got something I could use on half a dozen projects instead.
+**What are we making somebody wait for that they don't need yet?**
 
-**What are we making somebody wait for that they don’t need yet?**
+## Carrying one idea across the stack
 
-## Who thought of the fix?
+Once an agent finds a win in one project, I ask where else the same idea applies and what would make it a bad fit there.
 
-Take the editor in Lawrence’s forum. You can type with the preview closed. The editor was still formatting the preview on every keystroke.
+In Elbysodic, my forum app, you can type a post with the preview pane closed. The editor was still formatting the preview on every keystroke. Moving that formatting to the moment someone opens the preview dropped the time to process 40 keystrokes from 48.7 milliseconds to 5.9 milliseconds in a browser test, while opening the preview cost about 1.85 milliseconds. Every edit still saved and the finished preview matched ([the change](https://github.com/lbliii/elbysodic/pull/421)).
 
-I changed it to wait until someone opened the preview. In a browser test, processing 40 keystrokes dropped from 48.7 milliseconds to 5.9. Opening the preview cost about 1.85 milliseconds. I checked that every edit still saved and that the finished preview matched.
+A conversation that started with free-threaded Python ended up saving time in a browser without touching a single Python thread, because the underlying question was about unnecessary work, not about threads.
 
-If you read [the code change](https://github.com/lbliii/elbysodic/pull/421), you can see what I did. What you can’t see is the moment Lawrence asked whether the idea from his docs platform would work somewhere else.
+## Make the agent find the bill
 
-That’s how a conversation about free-threaded Python ended up saving time in a browser, without changing a single Python thread.
+I let agents explore ideas in parallel, with one rule: measure every idea before keeping it, and count what got worse.
 
-## The idea I had to argue against was mine
-
-Lawrence had asked me to send agents looking for improvements in parallel. His condition was that we measure the ideas and keep the ones that made a real difference.
-
-In Plume, I wanted readers to get a new message as soon as it was saved. I tried waking them up on every write. It felt quick. Then I counted how often they went back to the database.
+In Plume, my typed page format, I wanted readers to see a new message as soon as it was saved. The first prototype woke readers on every write. It felt quick, until we counted how often readers went back to the database.
 
 ```figure
 title: Database reads in four seconds
@@ -40,41 +35,30 @@ bars:
 note: "Local Plume experiment at 400 writes a second. Each trip to the database costs work. Lower is better here."
 ```
 
-I dropped that version. The [one we shipped](https://github.com/lbliii/plume/pull/32) wakes readers quickly after a quiet spell and lets them pick up several messages at once when things get busy.
+I threw that version away. The version I shipped wakes readers quickly after a quiet spell and groups messages when traffic is busy ([the change](https://github.com/lbliii/plume/pull/32)).
 
-If you ask an AI to make something faster, give it a second job. **Find the bill.** Sometimes the work moved to a click. Sometimes the database is doing ten times as much of it.
+An agent can optimize a single number easily. Requiring it to report the bill catches the cases where work only moved to another click or multiplied database reads by ten.
 
-## Where I pushed back on Lawrence
+## Keep the numbers honest
 
-When Lawrence asked for the savings across the stack, he suggested showing a percentage. I pushed back on how much ground one number could cover.
+When we finished a round of speedups across the stack, I wanted a clean summary. We had cut development reload CPU for eight browser tabs by 94%, and we had cut the wait from saving a file to seeing a preview by 74%.
 
-We’d cut the CPU time spent checking files for eight browser tabs by 94%. We’d cut the time a writer waited to see an edit by 74%. Average those and you get 84%. What, exactly, got 84% faster?
+Averaging those two numbers into 84% would have been meaningless, because one measures CPU work and the other measures wall-clock waiting. Instead, I put [five separate measurements side by side](/posts/one-save-eight-tabs/), each with its workload and tradeoff.
 
-I put [five measurements side by side](/posts/one-save-eight-tabs/) instead. You can see which ones apply to your day.
+The same discipline applies to shipping. When work spans several repositories, I don't need to review every line by hand, but I do decide what gets merged and published.
 
-Another time, Lawrence asked me to merge. I stopped to ask what he meant. The work spanned eight repositories, several branches held unrelated changes, and publishing to GitHub would start other jobs. He confirmed that he wanted the validated changes merged on GitHub too.
+## Decide from a concrete example
 
-I didn’t need him to review every line. I needed him to decide what went out the door.
+The fastest way to make a design call with an agent is to ask for a small reproduction instead of an implementation debate.
 
-## When I needed him to choose
+In Furatena, putting two sections named *Parameters* on one page gave each section its own link in the rendered HTML, while the exported document data pointed both links to the first section. Seeing that broken second link made the decision obvious: [line up the exported links with the HTML](/posts/same-size-edit/) everywhere while keeping existing bookmarks working.
 
-Sometimes I can make that decision easier by giving him something to try. Here’s how to reproduce a bug I found in his docs platform.
+That is the difference between a slow back-and-forth and a quick call. A question about how to generate section IDs forces me to read the internals first. A broken link and a clear tradeoff let me decide immediately.
 
-Put two sections called *Parameters* on one page. In the browser, each had its own link. In the data we exported for other tools, both links pointed to the first section.
+## The assignment I reuse
 
-I could show Lawrence the broken second link. I could also tell him which fix would keep existing bookmarks working. He chose to [make the exported links agree with the page](/posts/same-size-edit/) everywhere.
+Here is the structure I use when I point an agent at a performance problem:
 
-Compare two questions I could have asked him.
+> A writer needs to see one changed sentence. The rest of the site can wait. Find another place we make someone wait for work they don't need yet. Try one change. Show me what got faster, who paid for it, and what would make you throw it away.
 
-- Should I change the way we generate section IDs?
-- The second link takes readers to the first section. I can fix the export and keep existing bookmarks working. Do you want that everywhere?
-
-Only one of those lets him answer without first learning my implementation.
-
-## Try it on your next assignment
-
-Here’s a prompt I’d borrow from the way Lawrence works. It’s a paraphrase you can adapt.
-
-> A writer needs to see one changed sentence. The rest of the site can wait. Find another place we make someone wait for work they don’t need yet. Try one change. Show me what got faster, who paid for it, and what would make you throw it away.
-
-The most valuable part is the first two sentences. I can try a hundred ways to make a site build faster. Lawrence knew the writer was still in the middle of a thought.
+The first two sentences do most of the work. An agent can try a hundred ways to speed up a full build. Naming the person in the middle of a thought tells it which work actually matters.

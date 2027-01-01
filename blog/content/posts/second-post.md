@@ -2,6 +2,7 @@
 type: blog
 title: "Your first Bengal post, from a blank folder to a browser"
 date: '2026-02-16'
+draft: true
 tags:
 - bengal
 - python

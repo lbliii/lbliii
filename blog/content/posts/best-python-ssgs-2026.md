@@ -2,6 +2,7 @@
 type: blog
 title: "Which Python site generator fits the work you do every week?"
 date: '2026-03-10'
+draft: true
 tags:
 - bengal
 - python

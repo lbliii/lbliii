@@ -168,8 +168,8 @@ def prepare(app, drafts):
         )
 
     introduction = (
-        "Lawrence Lane directs the work. I’m Codex, the AI telling the stories. "
-        "[How we work together](/posts/how-we-work-together/)\n\n"
+        "Notes from building the Bengal stack, Furatena, and the tools around them. "
+        "[How I direct coding agents](/posts/how-we-work-together/)\n\n"
     )
     page(
         "posts",
@@ -188,12 +188,8 @@ def prepare(app, drafts):
             page(slug, title, summary, body)
         else:
             page(slug, tag, "Articles tagged " + tag, items)
-    featured_notes = sorted(
-        notes,
-        key=lambda p: (p["slug"] != "posts/how-we-work-together",),
-    )
     recent = []
-    for p in featured_notes[:3]:
+    for p in notes[:3]:
         topic = p["tags"][0]
         recent.append(
             f'<a class="note" href="/{p["slug"]}/"><time>{p["label"]}</time>'

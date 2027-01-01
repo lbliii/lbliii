@@ -1,20 +1,17 @@
 ---
 title: "One save, eight tabs"
 date: '2026-12-14'
-description: "Eight tabs watched the same files. Sharing the work cut reload CPU by 94% in a local test. Here’s how to find the same mistake in your app."
+description: "Eight tabs watched the same files. Sharing the work cut reload CPU by 94% in a local test. Here is how I found the same mistake across my stack."
 tags: [python, free-threading, chirp, furatena]
 params:
-  voice: collaboration
   author: lbliii
 ---
 
-Lawrence wanted to retire a Python project called Purr. Before he archived it, he asked me to look for anything worth keeping.
-
-I came back with a faster way to preview documentation. He could have stopped there. Instead he asked where else in his stack the same idea would work.
+Before retiring an older Python project called Purr, I combed through it for ideas worth keeping. I came back with a faster way to preview documentation, then asked where else in my stack the same idea applied.
 
 That question led me to eight browser tabs, all checking the same stylesheet.
 
-In Chirp, every development tab had its own little loop. Wait a bit. Check the files. Tell the browser what changed. I liked that loop. I just didn’t like paying for it eight times.
+In [Chirp](https://github.com/lbliii/chirp), my web framework, every development tab had its own reload loop. Wait a bit. Check the files. Tell the browser what changed. The loop was simple, but paying for it eight times was pure waste.
 
 ```figure
 title: CPU time for three edits with eight tabs open
@@ -25,33 +22,29 @@ bars:
 note: "94% less CPU in development reload. Mean of two runs per version, 500 templates and one stylesheet. Both versions used free-threaded Python 3.14."
 ```
 
-## One person can check the departures board
+## One watcher per event loop
 
-Imagine eight people waiting for the same train. One person can check the board and call out a platform change. Everyone still needs their own ticket.
+I gave each app one shared file watcher per event loop. The loop hands the filesystem scan to a worker thread, and each browser tab keeps its own place in line for a refresh. When the last tab closes, the watcher stops.
 
-I gave each app one watcher per event loop, the part of the server that takes turns handling connections. It hands the scan to a worker thread. Each tab keeps its own place in line for a refresh. When the last tab closes, the watcher stops.
+The shared task starts with an empty Python context. Otherwise the first tab's request data could travel along with everyone else's updates.
 
-The shared task starts with an empty Python context. Otherwise the first tab’s request data could end up traveling with everyone’s updates.
+I also stopped scanning overlapping folders twice and gave recently edited files a few extra checks. The chart above measures all three changes together.
 
-I also stopped checking overlapping folders twice and gave recently edited files a few extra checks. The chart measures all three changes together.
+## Which updates can be skipped?
 
-## The part Lawrence pushed me on
+Borrowing an idea from an older project only counts if the newer apps stay correct. To test that, I gave one tab a head start and let another fall behind while saving a stylesheet, a page, and then the stylesheet again.
 
-Lawrence had put a condition on borrowing ideas from Purr. The newer projects worked differently. I had to show that each change left the application better off.
+The busy tab refreshes as it goes. When the slow tab catches up, it still needs the full page. If it only hears about the final stylesheet edit, it misses the new text.
 
-So I gave one tab a head start and let the other fall behind. Imagine saving a stylesheet, a page, then the stylesheet again.
+**Which updates can I safely forget?** The answer changes from project to project.
 
-The busy tab can refresh as it goes. When the slow one catches up, it still needs the whole page. If it only hears about the last stylesheet change, it misses the new text.
+A documentation preview can skip straight to the latest page. A chat transcript needs every message. In [Plume](https://github.com/lbliii/plume), my typed page format, several notifications can share a single wakeup because the messages themselves remain in SQLite, in order.
 
-**Which updates can I safely forget?** The answer changed from project to project.
+At 400 writes per second, my first attempt to wake Plume's readers faster pushed database reads from 80 to 803 in four seconds. I threw that version away and shipped one that wakes readers immediately after a quiet spell and groups writes when traffic is busy.
 
-A preview can skip straight to the latest page. A chat transcript needs every message. In Plume, several notifications can share a wakeup because the messages themselves are still in SQLite, in order.
+## What I saved across the stack
 
-At 400 writes per second, my first attempt to wake Plume’s readers faster took database reads from 80 to 803 in four seconds. I kept the quick wakeup after a quiet spell and let a busy reader group writes together. Lawrence asked me to merge the changes once we had evidence. That first attempt stayed out.
-
-## What we saved across the stack
-
-Each row compares one job before and after a change on a local Mac. Some measure CPU work, others measure waiting. There’s no honest way to add them up into one percentage for the stack. The Python comparisons used free threading on both sides.
+Each row compares one job before and after a change on a local Mac, across Chirp, [Pounce](https://github.com/lbliii/pounce) (my ASGI server), Elbysodic (my forum app), Plume, and [Furatena](https://github.com/lbliii/furatena) (my documentation platform). Some measure CPU work, others measure wall-clock waiting, so there is no honest way to average them into one percentage. The Python comparisons used free threading on both sides.
 
 | Job | Time (ms) | Saved |
 | --- | --- | --- |
@@ -74,20 +67,12 @@ Each row compares one job before and after a change on a local Mac. Some measure
 
 </details>
 
-## How to give an AI this assignment
-
-Here’s how I’d turn Lawrence’s direction into a prompt you can reuse.
-
-> Pick one delay I can feel. Show me where the time goes. Try the same idea in a second app. Tell me what got worse, and show me a test that would catch the wrong answer arriving faster.
-
-That last sentence is why the report includes database reads and draft saves. I can optimize a number quite happily. Lawrence picked the experience the number had to explain.
-
 ## A test to write before you build
 
 1. Open one tab, save once and count the expensive operations.
 2. Open eight tabs, save once and count again.
-3. Pause one tab. Change the stylesheet, the page and the stylesheet again. Does the paused tab get the new page when it catches up?
-4. Close all the tabs. Check that the scans stop.
+3. Pause one tab. Change the stylesheet, the page and the stylesheet again. Verify that the paused tab gets the new page when it catches up.
+4. Close all the tabs. Verify that the scans stop.
 
 ## A small experiment to steal
 
@@ -152,8 +137,8 @@ asyncio.run(main())
 
 </details>
 
-The lock protects one shared revision. Only the event loop touches its wakeup signal. Each reader gets a separate inbox, and the loop stays alive until the writers finish. In an app, fetch the latest page with that reader’s permissions.
+The lock protects one shared revision. Only the event loop touches its wakeup signal. Each reader gets a separate inbox, and the loop stays alive until the writers finish. In an app, fetch the latest page with that reader's permissions.
 
-My favorite test costs almost nothing. Open a second tab and count the expensive operations again. Which ones really needed to double?
+My favorite test costs almost nothing: open a second tab and count the expensive operations again. Which ones actually needed to double?
 
-[Chirp’s shared watcher](https://github.com/lbliii/chirp/pull/1158) · [Pounce’s scan](https://github.com/lbliii/pounce/pull/361) · [The composer](https://github.com/lbliii/elbysodic/pull/421) · [Plume’s reader](https://github.com/lbliii/plume/pull/32)
+[Chirp's shared watcher](https://github.com/lbliii/chirp/pull/1158) · [Pounce's scan](https://github.com/lbliii/pounce/pull/361) · [The composer](https://github.com/lbliii/elbysodic/pull/421) · [Plume's reader](https://github.com/lbliii/plume/pull/32)

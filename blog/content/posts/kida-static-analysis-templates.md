@@ -1,6 +1,6 @@
 ---
 type: blog
-title: "How to list Jinja2 template variables before rendering"
+title: "Inspecting template variables before rendering, in Jinja2 and Kida"
 date: '2026-03-07'
 tags:
 - kida
@@ -8,28 +8,28 @@ tags:
 - templates
 - static-analysis
 - free-threading
+- ast
+- jinja2
+- template-engine
 category: technology
-description: "Find missing inputs with Jinja2’s meta API, test conditional branches and see which Kida block needs the missing name."
+description: "Find missing template inputs before rendering with Jinja2's meta API, and see how Kida's compiled template IR tracks per-block dependencies for partial page updates."
 params:
-  voice: archive
-  author: kida
+  author: lbliii
 ---
 
-I gave Kida two jobs. Put a menu at the top of a page and a title underneath. Then I left the menu out.
-
-Usually I’d discover my mistake when I opened the page. I wanted to know how early I could catch it.
+Put a navigation menu at the top of a page and a title underneath, then forget to pass the menu. Most template engines let you discover that mistake only when the page renders. I wanted to catch it ahead of time, and I wanted my web framework to know which part of a page needs which data.
 
 ```figure
-title: Read the recipe before you cook
+title: Check the template before rendering
 steps:
-  - [code, Look at the template, The navigation reads site.menu.]
-  - [list, Check the ingredients, The caller only supplied page.]
+  - [code, Inspect the template, The navigation reads site.menu.]
+  - [list, Check the inputs, The caller only supplied page.]
   - [search, Name the gap, The site object is missing.]
 ```
 
-## List the names in Jinja2
+## What Jinja2 can tell you
 
-To see which names a template reads from its context, parse the source and call [Jinja’s find_undeclared_variables](https://jinja.palletsprojects.com/en/stable/api/#jinja2.meta.find_undeclared_variables). Subtract the keys your application supplies to see what you missed.
+You don't need a new template engine just to find missing top-level names. Parse the template and call [Jinja's `find_undeclared_variables`](https://jinja.palletsprojects.com/en/stable/api/#jinja2.meta.find_undeclared_variables), then subtract the keys your route supplies.
 
 ```python
 from jinja2 import Environment, StrictUndefined, meta
@@ -46,21 +46,15 @@ print(sorted(names))                   # ['page', 'site']
 print(sorted(names - context.keys()))  # ['site']
 ```
 
-The page title is present. The navigation needs a value for `site`. Rendering the whole template with this context raises `'site' is undefined`. You can fix this example by supplying `site={"menu": "Docs"}` alongside `page`.
+Use the environment your application already configures so the parser knows your extensions, filters and globals. In Flask, start with `app.jinja_env` and include keys from context processors.
 
-Use the environment your application already configures so the parser knows its extensions, filters and globals. In Flask, start with `app.jinja_env`. Include the values supplied by context processors when you check your data.
+This check has clear limits. It returns top-level names across every branch, including branches a given request skips. Passing `site={}` satisfies the top-level check while still leaving `site.menu` missing, and included templates have to be checked separately. If moving a menu into its own file raises `TemplateNotFound`, [check where Jinja resolves includes](https://lbliii.github.io/kida/docs/tutorials/refactor-safe-templates/#why-jinja2-cannot-find-a-template-in-the-same-folder).
 
-## Does this catch every missing field?
+## Treating the compiled template as an IR
 
-The list contains top-level names the template can read. It includes possible branches, even ones a particular request skips. Passing an empty dictionary for `site` satisfies a top-level check, but still leaves `site.menu` missing. Test the render paths you actually use. Check included templates separately. If moving the menu into its own file gives you `TemplateNotFound`, [check where Jinja starts looking for the include](https://lbliii.github.io/kida/docs/tutorials/refactor-safe-templates/#why-jinja2-cannot-find-a-template-in-the-same-folder) before changing the data you pass in.
+In [The IR is the product](/posts/the-ir-is-the-product/), I describe why I compile interfaces from one typed representation. [Kida](https://github.com/lbliii/kida) applies that idea to templates. When Kida compiles a template, it keeps metadata about what the template and each named block depend on.
 
-If you only need to distinguish a missing argument from a false value, use `{% if flag is defined %}`. For a required form, make sure every route that renders the page passes the form, including the branch that redisplays validation errors.
-
-I used Jinja2 3.1.6 and kida-templates 0.16.1 for this comparison.
-
-## Find the block in Kida
-
-Here’s the example I ran with Kida. A block is a named piece of a template.
+Here is the same template in Kida (tested with Jinja2 3.1.6 and kida-templates 0.16.1):
 
 ```python
 from kida import DictLoader, Environment
@@ -77,7 +71,7 @@ print(template.validate_context({"page": {}}))
 print(sorted(template.block_metadata()["nav"].depends_on))
 ```
 
-I got three answers.
+That prints three answers:
 
 ```text
 ['page', 'site']
@@ -85,12 +79,42 @@ I got three answers.
 ['site.menu']
 ```
 
-Look closely at the second answer. I supplied an empty `page`. The check caught the missing `site`, but it didn’t tell me that `page.title` was absent. I’d still render a sample and check its heading.
+The second answer still has the top-level limit: passing an empty `page` dict doesn't flag the missing `page.title`, so you still render a sample page in tests. The third answer is the one Jinja doesn't give you. Kida knows that `nav` specifically reads `site.menu`, while `body` reads `page.title`.
 
-## Who needs that third answer?
+## Fixing the stale sidebar
 
-Lawrence built a web framework that can replace just part of a page. If I’m updating the navigation, I can look up what the navigation reads. The page title can wait.
+That per-block dependency data is why I built both a template engine and a web framework. Consider a common htmx bug: you click *Settings*, the main panel swaps in the settings form, and the sidebar still highlights *Home*.
 
-That’s static analysis in a form I can use. It turns a question about the entire page into one about the little piece I’m about to send.
+The template knows where the sidebar lives. The framework, [Chirp](https://github.com/lbliii/chirp), knows which page you just opened. Because Kida exposes named regions and their inputs, Chirp can send the main form and an out-of-band sidebar update in the same response.
 
-[How Chirp updates a sidebar](/posts/chirp-kida-ast-driven-partial-rendering/) · [What Jinja can see too](/posts/kida-vs-jinja2/)
+```figure
+title: Follow a click on Settings
+steps:
+  - [code, Kida reads the layout, It finds a named sidebar region and its inputs.]
+  - [split, Chirp prepares a reply, The form and the updated navigation travel together.]
+  - [screen, The browser swaps both, Settings is highlighted beside the new form.]
+```
+
+In Kida, the `_oob` suffix marks a region as a candidate for an out-of-band update:
+
+```jinja
+{% region sidebar_oob(current_path="/") %}
+  {% if current_path == "/settings" %}
+    Settings is open
+  {% else %}
+    Home is open
+  {% end %}
+{% end %}
+```
+
+Chirp reads Kida's region metadata and emits the extra HTML marked `hx-swap-oob` when the layout has a matching target and the needed context is present. The same metadata lets a tool or a coding agent check whether a template edit broke a block's inputs before anything renders.
+
+To test partial updates properly, compare clicking a link against visiting the same URL directly, and check the active sidebar link alongside the main panel.
+
+## Choosing between Jinja2 and Kida
+
+If a site already relies on Jinja2 extensions, start with Jinja2 and its analysis API. If you need independently refreshed page regions, per-block dependency metadata, or parallel renders with immutable configuration snapshots, Kida is worth evaluating.
+
+Either way, test on a real layout from your app: include your custom filters, check escaping and missing values on both versions, and time the full page and the partial sidebar update separately.
+
+[Render one named fragment](https://lbliii.github.io/chirp/docs/build-apps/html-fragments/fragment-blocks/) · [How Chirp chooses a full page or a fragment](/posts/chirp-type-driven-responses/) · [Compare one card as a macro and a typed component](https://lbliii.github.io/kida/docs/tutorials/component-comparison/)

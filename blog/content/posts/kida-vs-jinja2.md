@@ -2,6 +2,7 @@
 type: blog
 title: "Kida or Jinja? Ask about the sidebar"
 date: '2026-03-14'
+draft: true
 tags:
 - kida
 - jinja2

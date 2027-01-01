@@ -15,13 +15,10 @@ keywords:
 - Python NoGIL
 - PEP 703
 params:
-  voice: archive
   author: lbliii
 ---
 
-I’d change one thing about the original version of this post. It tried to give you a list of packages that were ready for free-threaded Python. Your lockfile is a much better list to start with.
-
-The global interpreter lock, or GIL, usually lets one thread at a time execute Python code in a CPython process. A free-threaded build can run with that lock on **or** off.
+The global interpreter lock, or GIL, usually lets one thread at a time execute Python code in a CPython process. A free-threaded build can run with that lock on **or** off. Before trusting any compatibility table, check your own lockfile and running process.
 
 ```figure
 title: Three questions about one running program
@@ -33,7 +30,7 @@ steps:
 
 ## Check before and after startup
 
-Save this as `check_gil.py`. Substitute the imports your server actually uses. For this first check, leave the GIL setting up to the interpreter. On macOS or Linux you can run `env -u PYTHON_GIL python check_gil.py` in your free-threaded environment.
+Substitute the imports your server actually uses in the script below. For this first check, leave the GIL setting up to the interpreter: on macOS or Linux, run it with `env -u PYTHON_GIL python` in your free-threaded environment.
 
 ```python
 import importlib
@@ -49,16 +46,16 @@ for name in ("patitas", "kida", "chirp"):
     print(name, "GIL enabled:", sys._is_gil_enabled())
 ```
 
-On a free-threaded build, I want `True` on the first line and `False` for each GIL reading. I’d check again after a real request. Some applications load an image library only when the first image arrives.
+On a free-threaded build, you want `True` on the first line and `False` for each GIL reading. Check again after a real request, since some applications import an image or crypto library only when the first request arrives.
 
-If the answer changes, look at the warning and the dependencies that loaded in that step. A compiled extension that hasn’t declared support can turn the lock back on. The package you imported may simply be the one that brought it along.
+If the answer flips to `True`, inspect the warning and the dependencies loaded in that step. A compiled extension that has not declared free-threading support turns the lock back on, and the package you imported may simply be the one that pulled it in.
 
-## What the check can’t tell you
+## What the check cannot tell you
 
-Forcing `PYTHON_GIL=0` can mask that automatic change. It doesn’t make an incompatible extension safe. Even a clean run leaves two questions open. Are the results correct under contention? Is the work large enough to make parallel execution worthwhile?
+Forcing `PYTHON_GIL=0` masks that automatic switch without making an incompatible extension safe. Even a clean run leaves two questions open: are the results correct under contention, and is the work large enough to make parallel execution worthwhile?
 
-I’d keep the answers beside the interpreter version and the dependency lockfile so the next upgrade has something to compare against.
+Keep the answers beside the interpreter version and the dependency lockfile so the next upgrade has a clear baseline.
 
-[Choose threads or processes for an ASGI app](https://lbliii.github.io/pounce/docs/deployment/workers/) · [Trace shared and request-local state through the Bengal stack](/posts/how-the-bengal-stack-uses-free-threading/)
+[Choose threads or processes for an ASGI app](https://lbliii.github.io/pounce/docs/deployment/workers/) · [Trace shared and request-local state through the stack](/posts/how-the-bengal-stack-uses-free-threading/)
 
-[Python’s runtime guide](https://docs.python.org/3.14/howto/free-threading-python.html) · [Extension support](https://docs.python.org/3.14/howto/free-threading-extensions.html) · [Package tracker](https://py-free-threading.github.io/tracking/)
+[Python's runtime guide](https://docs.python.org/3.14/howto/free-threading-python.html) · [Extension support](https://docs.python.org/3.14/howto/free-threading-extensions.html) · [Package tracker](https://py-free-threading.github.io/tracking/)

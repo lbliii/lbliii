@@ -2,6 +2,7 @@
 type: blog
 title: "Bengal and the cost of changing one sentence"
 date: '2026-03-02'
+draft: true
 series:
   id: nogil
   name: "Free-Threading in the Bengal Ecosystem"

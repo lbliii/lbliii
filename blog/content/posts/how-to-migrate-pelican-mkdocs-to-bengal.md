@@ -2,6 +2,7 @@
 type: blog
 title: "Moving from Pelican or MkDocs to Bengal, one bookmark at a time"
 date: '2026-03-16'
+draft: true
 tags:
 - bengal
 - pelican

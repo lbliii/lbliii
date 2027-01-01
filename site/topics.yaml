@@ -25,16 +25,6 @@ documentation:
   - Replacing a word can leave a file the same size. Find out which signal tells a documentation build to refresh the page.
   - /python-docs-troubleshooting/
   - Check the published guide
-fastapi:
-  - Choosing FastAPI for a Python web service
-  - Decide whether the caller needs JSON or a rendered page before comparing the route handlers.
-  - /asgi-streaming-debugger/
-  - Model a delayed FastAPI response
-flask:
-  - Comparing a Flask view with a Chirp handler
-  - Follow the same reader request through a view and a handler, then decide where to assemble the HTML.
-  - https://lbliii.github.io/chirp/docs/tutorials/coming-from-flask/
-  - Translate a Flask route to Chirp
 free-threading:
   - What changes on free-threaded Python
   - Inspect what requests can share, how to measure a render and which imports can affect a free-threaded application.
@@ -95,11 +85,6 @@ regression:
   - Trace a change that produced thousands of unexpected lines and consider what the smallest regression test needs to preserve.
   - /python-docs-troubleshooting/
   - Compare source and rendered output
-rosettes:
-  - Highlighting code as a reader reaches it with Rosettes
-  - Explore the order in which a page delivers syntax-highlighted examples and see what readers can use first.
-  - /syntax-highlighting-playground/
-  - Compare token classes and styles
 static-analysis:
   - Find template inputs before rendering in Python
   - Inspect the names a Jinja2 template expects and distinguish loop variables from values supplied by a caller.

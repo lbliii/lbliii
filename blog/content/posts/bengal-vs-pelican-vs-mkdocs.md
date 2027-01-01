@@ -2,6 +2,7 @@
 type: blog
 title: "Bengal, Pelican and MkDocs walk into a release"
 date: '2026-03-12'
+draft: true
 tags:
 - bengal
 - pelican
