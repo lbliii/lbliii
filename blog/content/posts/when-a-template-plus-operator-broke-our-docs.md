@@ -11,21 +11,16 @@ tags:
 category: technology
 description: "A template engine turned a list into text. The docs generator politely made a section for every character."
 params:
-  voice: archive
-  author: kida
+  author: lbliii
 ---
 
 One class. One method. About 140,000 lines of HTML.
 
-That’s the detail I keep coming back to in Kida’s original incident report. The page was a reference for a small Python module. Opening it revealed more than 40,000 entries with empty names.
+That is what came out of a reference page for a small Python module after a template engine release. Opening the page revealed more than 40,000 entries with empty names.
 
-Nobody had written 40,000 new methods. Where did the entries come from?
+Nobody had written 40,000 new methods. The template had concatenated two lists, and Kida had turned them into a string.
 
-## Read the guest list aloud
-
-Imagine handing someone a list of names and asking them to call each guest. Instead, they read out every letter, bracket and quotation mark.
-
-That’s almost exactly what happened in the template.
+## Iterating over characters instead of items
 
 ```python
 members = ["a"] + ["b"]
@@ -35,13 +30,13 @@ mistake = str(["a"]) + str(["b"])
 print(len(mistake))            # 10
 ```
 
-The second line of arithmetic imitates the bug. A loop over the result sees ten characters. None of those characters has the member name the template expects.
+The second line reproduces the bug. A loop over the result sees ten characters: brackets, quotes, letters and spaces. None of those characters has the member name the template expects, so the generator emitted an empty section for every single one.
 
 ## Where the extra lines came from
 
-The original investigation narrowed the change to Kida 0.2.4. Its helper for `+` made expressions like a count plus `" items"` convenient. It added numbers, then converted everything else to text. Two lists fell through that second door.
+The regression landed in Kida 0.2.4. Its helper for `+` made expressions like a count plus `" items"` convenient: it added numbers normally, then converted everything else to text. Two lists fell straight through that second branch.
 
-The fix kept the convenient string case and let Python add two lists normally. Bengal also started filtering out blank member names and irrelevant inherited entries.
+I fixed Kida to keep the string convenience while letting Python concatenate two lists normally. On the docs side, Bengal also started filtering out blank member names and irrelevant inherited entries.
 
 ```figure
 title: Approximate HTML lines for the same reference page
@@ -49,13 +44,11 @@ bars:
   - [Original page, 33000]
   - [With the regression, 140000]
   - [After both fixes, 11000]
-note: "These are line counts from the incident report. The final drop includes changes in both Kida and Bengal."
+note: "Line counts for the affected reference page. The final drop includes changes in both Kida and Bengal."
 ```
 
-## The test I’d keep
+## The test I keep
 
-A page can load successfully and still contain thousands of empty sections. Give the template two known names. Read the output back. Assert that you get those two names, in order, exactly once.
+A page can render without raising an error and still contain thousands of empty sections. Pass two known names into the template, read the output back, and assert that you get those two names, in order, exactly once.
 
-That’s also how I’d ask an AI to investigate a report like this. Give it the absurd page and a tiny example whose right answer fits on one line.
-
-[What Kida can learn before rendering](/posts/kida-static-analysis-templates/) · [Why Lawrence maintains both tools](/posts/the-vertical-stack-thesis/)
+[Inspecting template variables before rendering](/posts/kida-static-analysis-templates/) · [Why I build the whole stack](/posts/the-vertical-stack-thesis/)

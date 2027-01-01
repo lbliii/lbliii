@@ -8,18 +8,16 @@ tags:
 - b-stack
 - architecture
 - htmx
+- web-framework
 category: technology
-description: "Chirp’s Page response lets a search URL work both as a bookmark and as a live update."
+description: "One Chirp route returns a single typed Page value, and the framework compiles either a full HTML page or a named fragment depending on the request."
 params:
-  voice: archive
-  author: chirp
+  author: lbliii
 ---
 
-I want to send you a link to my search for books about owls.
+Suppose I send you a link to my search for books about owls. When you open that bookmark, you need a complete page: title, search box and results. When I type another letter into my own search box, I already have the title and the box, so I only need a new list of results.
 
-You need a page with a search box, a title and a list of books. I already have the box and the title. As I type, I only need a new list.
-
-If the server sends me your version, I can end up with a second search box inside the first set of results.
+If the server sends me your full page, I get a second search box nested inside my results. If I write two separate routes to avoid that, the query logic and template context now have two places to drift.
 
 ```figure
 title: One route handles both readers
@@ -29,9 +27,11 @@ steps:
   - [split, Choose the reply, A bookmark gets the page. A live search gets the list.]
 ```
 
-## Put the choice in the return value
+## One typed return value, every reply
 
-Here’s the shape of a route in Lawrence’s framework, Chirp. The app supplies `find_books` and a template with a block named `results`.
+This is the same pattern I wrote about in [The IR is the product](/posts/the-ir-is-the-product/): put the meaning of the response in one typed value, and let the framework compile the right surface for the caller.
+
+In [Chirp](https://github.com/lbliii/chirp), a route doesn't branch on htmx headers or duplicate its rendering code. It returns a `Page` that names both the full template and the block to update:
 
 ```python
 @app.route("/search")
@@ -41,22 +41,12 @@ def search(request: Request):
                 books=find_books(q), query=q)
 ```
 
-Chirp reads the returned object and the request. An ordinary visit gets the whole page. A matching htmx update gets the block. A history restore can ask for the complete page again.
+Chirp inspects the `Page` value and the incoming request. A normal browser visit gets the whole template. A matching htmx update gets only the `results` block. A browser history restore asks for the complete page again, and Chirp renders it from the same return value.
 
-## What else can a route return?
+## Other typed replies
 
-| What I need | What I’d return |
-| --- | --- |
-| The whole document every time | `Template` |
-| A single named block | `Fragment` |
-| A list and a separate count | `OOB` |
-| HTML as it becomes available | `Stream` |
-| A shell followed by slower panels | `Suspense` |
-| A continuing feed of events | `EventStream` |
-| A redirect or updates after a form submission | `FormAction` |
+The same approach covers the other response shapes a server-rendered app needs: `Template` for a full document every time, `Fragment` for one named block, `OOB` when a route updates two regions together, `Stream` and `Suspense` for incremental HTML, `EventStream` for live feeds, and `FormAction` for post-submit redirects or fragment updates. The route declares what it is returning; Chirp handles the HTTP details.
 
-My favorite test comes after the search works. Open the link in a fresh tab, type another letter, then press Back. Count the search boxes each time. I want exactly one.
+The best test for this pattern comes after search already works. Open the search URL in a fresh tab, type another letter, then press Back. Count the search boxes at every step. There should be exactly one.
 
-[Run the two-file htmx search example](https://lbliii.github.io/chirp/docs/get-started/search/)
-
-[How to update two regions together](/posts/chirp-kida-ast-driven-partial-rendering/) · [Chirp’s response logic](https://github.com/lbliii/chirp/blob/main/src/chirp/server/negotiation.py)
+[Run the two-file htmx search example](https://lbliii.github.io/chirp/docs/get-started/search/) · [How Kida and Chirp update two regions together](/posts/kida-static-analysis-templates/)

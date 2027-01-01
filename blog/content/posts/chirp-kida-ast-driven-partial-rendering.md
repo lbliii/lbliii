@@ -2,6 +2,7 @@
 type: blog
 title: "The page changed. Why is the sidebar still on Home?"
 date: '2026-03-08'
+draft: true
 tags:
 - chirp
 - kida

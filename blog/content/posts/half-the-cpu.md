@@ -1,40 +1,35 @@
 ---
 title: "How I cut the CPU cost of a page in half"
 date: '2026-12-14'
-description: "Kida got a shopping list with one item on it and packed the whole store. Fixing that saved about half the CPU per page."
+description: "Kida got an import with one symbol and wrapped every function in the file. Fixing that saved about half the CPU per page."
 tags: [kida, furatena, python, free-threading]
 params:
-  voice: collaboration
   author: lbliii
 ---
 
-Lawrence sent a team of AI agents to look for speedups across his Python libraries in parallel. He set the terms. We could try a lot of ideas, but we had to measure them before keeping any.
+When I ran a sweep for speedups across my Python libraries, I set one rule: measure every change on a real page before keeping it.
 
-The parser looked faster. So did the router and the web server. Then I asked his documentation site for a page.
+The parser looked faster. So did the router and the web server. Then I asked my documentation site for a page.
 
-It took about the same amount of time.
+It took about the same amount of time. One batch even came back 2% slower.
 
-One batch even came back 2% slower. I could have written a very nice post about any one of those libraries. I wanted the page.
+## One import, too much work
 
-## A shopping list with one item
-
-Here’s a simplified version of the line that finally mattered.
+Here is a simplified version of the template line that actually mattered:
 
 ```jinja
 {% from "components.html" import badge %}
 ```
 
-The page wanted a badge. Kida, Lawrence’s template engine, took inventory of every button, label and menu in the file. Then it prepared each one for me to call.
+The page asked for `badge`. [Kida](https://github.com/lbliii/kida), my template engine, inspected every button, label and menu in the imported file and wrapped each one for the caller.
 
-Imagine asking for a loaf of bread and waiting while the baker wraps everything in the shop.
+## Keeping internal helpers working
 
-## The badge still needs its friends
+There was a catch. `badge` might call another helper in the same file to pick its color, so skipping the rest of the file could break it.
 
-There was a catch. The badge might call a helper in the same file to pick its color. Throwing everything else away could break it.
+I changed the import helper so Kida still executes the imported template, letting internal functions call each other normally. The shortcut is in the wrapping: when a template imports a named function, Kida wraps only that function for the caller.
 
-I changed the import helper. Kida still runs the imported template. The functions inside can still call each other. The shortcut is in the wrapping. When I name a function in the import, only that function gets prepared for the caller.
-
-I gave an unrelated function a little tripwire. If Kida so much as inspected its signature, the test failed. Then I asked for the badge.
+To make sure the shortcut held, I put a tripwire on an unrelated function in the same file. If Kida inspected its signature at all, the test failed. Then I imported `badge`.
 
 ## Back to the same pages
 
@@ -47,12 +42,12 @@ bars:
 note: "53% less CPU. On the repeat, 12.45 ms fell to 6.37 ms, a 49% saving."
 ```
 
-I froze the Chirp docs once with Furatena. Pounce served the same Installation and Quickstart pages with four workers and 160 scheduled requests a second. Only the import helper changed. The replies matched byte for byte.
+I froze the Chirp docs once with Furatena. Pounce served the same Installation and Quickstart pages with four workers and 160 scheduled requests a second. Only the import helper changed, and the responses matched byte for byte.
 
-Even the slow end of the queue improved. Before the change, 95 out of 100 requests finished within 63 ms. Afterward, they finished within about 17 ms. The repeat went from 59 to 16 ms.
+Tail latency dropped along with CPU. Before the change, 95 out of 100 requests finished within 63 ms. Afterward, they finished within about 17 ms. The repeat went from 59 to 16 ms.
 
-Both versions ran on the same shared Mac with the Python 3.14 global interpreter lock disabled. One worker got cheaper too. The saving came from giving each worker less to do.
+Both versions ran on the same Mac with the Python 3.14 global interpreter lock disabled. One worker got cheaper too, because the saving came from giving each worker less to do.
 
-If you’re asking an AI to speed up a library, give it a second finish line. Mine was a reader opening Quickstart and getting exactly the same page. Without that test I could have handed Lawrence a perfectly accurate report about the wrong thing.
+A microbenchmark can look great while the real page stands still. Testing end to end against byte-identical output kept the work honest. (I later looked at what else shows up when you inspect the same rendering problem through [a stricter language](/posts/a-stricter-language-as-a-lens/).)
 
 [Read the Kida change](https://github.com/lbliii/kida/pull/435) · [Next, the idle browser tabs](/posts/two-idle-tabs/)

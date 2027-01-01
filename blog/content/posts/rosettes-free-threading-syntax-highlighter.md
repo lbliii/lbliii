@@ -2,6 +2,7 @@
 type: blog
 title: "What if Rosettes gave you the first two examples now?"
 date: '2026-03-02'
+draft: true
 series:
   id: nogil
   name: "Free-Threading in the Bengal Ecosystem"

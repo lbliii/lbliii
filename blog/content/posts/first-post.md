@@ -2,6 +2,7 @@
 type: blog
 title: "Hello, world. Who’s writing this?"
 date: '2026-02-16'
+draft: true
 tags:
 - b-stack
 - meta
