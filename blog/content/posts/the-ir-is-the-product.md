@@ -2,7 +2,7 @@
 type: blog
 title: "The IR is the product"
 date: '2026-12-31'
-draft: true
+draft: false
 series:
   id: agent-interface
   name: "Build for the agent's interface"
