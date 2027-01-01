@@ -76,10 +76,13 @@ def prepare(page, templates):
                                    cross="Try the examples",search="",cards=cards))
     view.write_text(view.read_text().replace("{% else %}", "".join(branches)+"{% else %}",1))
 
-def assets(output):
+def assets(output, *, offline=False):
     target = output / "assets/labs"
     target.mkdir(exist_ok=True)
-    subprocess.run(["node","bundle.mjs",str(target)],cwd=ROOT,check=True)
+    command = ["node", "bundle.mjs", str(target)]
+    if offline:
+        command.append("--offline")
+    subprocess.run(command, cwd=ROOT, check=True)
     for key, lab in LABS.items():
         folder = ROOT / "examples" / key
         with ZipFile(target / (key+".zip"), "w", ZIP_DEFLATED) as archive:
@@ -92,10 +95,11 @@ def assets(output):
     for source in ("results.json", "repeat.json"):
         shutil.copy(ROOT / "research" / source, target)
 
-def decorate(html):
+def decorate(html, *, offline=False):
     if 'id="page-root" class="lab' not in html:
         return html
     html = html.replace("</head>",'<link rel="stylesheet" href="/lbliii/assets/lab.css"></head>',1)
     if 'data-lab=' in html or "data-filter" in html:
-        html = html.replace("</body>",'<script type="module" src="/lbliii/assets/labs/main.js"></script></body>')
+        mode = "defer" if offline else 'type="module"'
+        html = html.replace("</body>", f'<script {mode} src="/lbliii/assets/labs/main.js"></script></body>')
     return html

@@ -23,24 +23,30 @@
   {% end %}
   <link rel="icon" href="/assets/cat.svg">
   <link rel="alternate" type="application/rss+xml" title="Field notes" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/site.css">
+  {% if node and not node.slug %}<link rel="stylesheet" href="/assets/cover.css">{% else %}<link rel="stylesheet" href="/assets/site.css">{% end %}
+  <link rel="stylesheet" href="/assets/edition.css">
 </head>
-<body>
+<body id="top" class="{% if node and not node.slug %}front{% else %}inside{% end %}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast wrap">
-  <a class="mark" href="/" aria-label="Lawrence Lane home"><img src="/assets/cat.svg" width="41" height="36" alt="">lbliii</a>
-  <nav aria-label="Main">
-    <a class="nav-stack" href="/stack/"{% if node and node.slug == "stack" %} aria-current="page"{% end %}>Bengal Project</a>
-    <a href="/posts/"{% if node and node.slug == "posts" %} aria-current="page"{% elif node and node.slug.startswith("posts/") %} aria-current="location"{% end %}>Writing</a>
-    <a href="/projects/"{% if node and node.slug == "projects" %} aria-current="page"{% end %}>Projects</a>
-    <a href="/resume/"{% if node and node.slug == "resume" %} aria-current="page"{% end %}>Résumé</a>
-    <a class="gh" href="https://github.com/lbliii" aria-label="GitHub profile">GitHub <span aria-hidden="true">↗</span></a>
-  </nav>
-  {# Orbit publishes selected pages without the Vanilla search form. #}
-  {% block header_search %}{% end %}
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+<symbol id="sun" viewBox="0 0 32 32"><path d="M16 0v32M0 16h32M4.7 4.7l22.6 22.6M4.7 27.3 27.3 4.7M1.2 9.9l29.6 12.2M9.9 30.8 22.1 1.2M9.9 1.2l12.2 29.6M1.2 22.1 30.8 9.9" stroke="currentColor" stroke-width="2.2"/></symbol>
+</defs></svg>
+<header class="wrap row mast">
+<a href="/" class="logo"><img src="/assets/cat.svg" alt="">Lawrence Lane</a>
+<div class="local"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path id="hour" d="M10 10V5"/><path id="minute" d="M10 10V3" stroke="#d94410"/></svg>New York <time id="clock"></time></div>
+
+<button id="menu" type="button" aria-controls="sections" aria-expanded="false">Menu <span>+</span></button>
+<nav id="sections" aria-label="Main">
+<a href="/projects/"{% if node and node.slug == "projects" %} aria-current="page"{% end %}>Projects</a>
+<a href="/stack/"{% if node and node.slug == "stack" %} aria-current="page"{% end %}>Bengal Project</a>
+<a href="/posts/"{% if node and node.slug == "posts" %} aria-current="page"{% elif node and (node.slug.startswith("posts/") or node.slug.startswith("tags/")) %} aria-current="location"{% end %}>Writing</a>
+<a href="/about/"{% if node and node.slug == "about" %} aria-current="page"{% end %}>About</a>
+<a href="https://github.com/lbliii">GitHub <svg class="arrow" aria-hidden="true"><use href="#arr"/></svg></a>
+</nav>
+{% block header_search %}{% end %}
 </header>
-<main id="main" class="wrap">{% block page_root %}{% end %}</main>
-<footer class="wrap"><span>Lawrence Lane · Built with <a href="https://github.com/lbliii/furatena">Furatena</a></span>
-<nav aria-label="Footer"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/rss.xml">RSS ↗</a></nav></footer>
-</body>
-</html>
+<main id="main"{% if not node or node.slug %} class="wrap"{% end %}>{% block page_root %}{% end %}</main>
+<footer class="wrap end"><a href="/contact/">Get in touch <span>↗</span></a><a href="/resume/"{% if node and node.slug == "resume" %} aria-current="page"{% end %}>Résumé</a><a href="/python-developer-tools/">Tools</a><a href="/rss.xml">RSS</a><a href="#top">Top ↑</a></footer>
+</body></html>

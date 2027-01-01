@@ -65,7 +65,7 @@ value = [
 
 <article id="page-root" class="atlas">
   <header class="atlas-head" id="map">
-    <p class="kicker">An open-source roadmap</p>
+    <p class="kicker">From a Markdown file to a running app</p>
     <h1>{{ page.title }}<span>.</span></h1>
   </header>
   <nav class="islands" aria-label="Roadmap chapters">
@@ -123,5 +123,6 @@ value = [
       {% end %}
     </div>
   </section>
+  <div class="destinations"><a href="/python-developer-tools/">Try the tools →</a><a href="/python-benchmarks/">Compare benchmarks →</a></div>
   <div class="atlas-end"><a href="#map">Back to the map ↑</a><a href="/posts/">Read the field notes →</a></div>
 </article>

@@ -7,6 +7,8 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "furatena==0.10.2",
     "kida-templates>=0.15",
+    "milo-cli>=0.5,<0.6",
+    "patitas>=0.7,<0.8",
     "pyyaml>=6",
     "pillow>=12",
     "fonttools>=4",

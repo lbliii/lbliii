@@ -1,0 +1,36 @@
+{% def sample(title, question, explanation, story, link_label, repo, action, undo, lines, active) %}
+<div class="lab" data-sample="{{ title }}"{% if not active %} hidden{% end %}>
+  <div>
+    <h3>{{ question }}</h3>
+    <p>{{ explanation }}</p>
+    <aside>
+      <a class="textlink" href="{{ story }}">{{ link_label }} →</a>
+      <a class="textlink" href="https://github.com/lbliii/{{ repo }}">View source <svg class="arrow" aria-hidden="true"><use href="#arr"/></svg></a>
+    </aside>
+  </div>
+  <figure class="code">
+    <div class="source">
+      <div>
+        <span class="label">{{ lines[0][0] }}</span>
+        <code><span data-state>{{ lines[0][1] | safe }}</span><span data-state hidden>{{ lines[0][2] | safe }}</span></code>
+      </div>
+      <button class="edit" type="button">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h15l-4-4m5 12H3l4 4"/></svg>
+        <span data-state>{{ action }}</span><span data-state hidden>{{ undo }}</span>
+      </button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+    {% for line in lines[1:] %}
+      <div class="wire"><div class="out">
+        <span class="label">{{ line[0] }}</span>
+        <code><span data-state>{{ line[1] | safe }}</span><span data-state hidden>{{ line[2] | safe }}</span></code>
+      </div></div>
+    {% end %}
+    </div>
+    <figcaption>Captured from two local {{ title }} runs.</figcaption>
+  </figure>
+</div>
+{% end %}
+{{ sample("Milo", "Why describe the same command three times?", "Python already knows the arguments. Milo reads the function once and builds the command-line flags, the schema an agent reads, and the docs.", "/posts/the-ir-is-the-product/", "Read the story", "milo-cli", "Rename", "Undo rename", milo, true) }}
+{{ sample("Kida", "What does this template need?", "Kida can tell me which inputs a template expects before I render it. Add a byline and watch the list of required inputs change.", "/posts/kida-static-analysis-templates/", "Inside Kida", "kida", "Add byline", "Remove byline", kida, false) }}
+{{ sample("Patitas", "When is a heading just text?", "A Markdown heading inside a code block is part of the example. Patitas keeps that distinction so the table of contents stays accurate.", "/stack/", "Explore the stack", "patitas", "Wrap in code", "Unwrap code", patitas, false) }}

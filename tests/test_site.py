@@ -77,7 +77,8 @@ class Profile(unittest.TestCase):
             self.assertIn('href="https://orrery.lol/"', page)
             self.assertIn('href="https://github.com/lbliii/orrery"', page)
             self.assertIn('href="https://orrery.lol/how-it-works"', page)
-        self.assertIn('src="/lbliii/assets/orrery.jpg"', featured)
+        self.assertIn('<a class="planet" href="https://orrery.lol/">', projects)
+        self.assertIn('<svg class="machine"', projects)
 
     def test_bengal_directives_keep_both_examples(self):
         for end, close in ((":::", ":::"), (":::{/tab-item}", ":::{/tab-set}")):
@@ -89,7 +90,8 @@ class Profile(unittest.TestCase):
 
     def test_stack_paths_and_repositories(self):
         home = (PUBLIC / "index.html").read_text()
-        garden = home.split('<div class="garden">', 1)[1].split("</div>", 1)[0]
+        projects = (PUBLIC / "projects/index.html").read_text()
+        garden = projects.split('<div class="garden">', 1)[1].split("</div>", 1)[0]
         for name in (
             "pounce",
             "furatena",
@@ -104,16 +106,15 @@ class Profile(unittest.TestCase):
             "zoomies",
         ):
             self.assertIn(f'href="https://github.com/lbliii/{name}"', garden)
-        projects = (PUBLIC / "projects/index.html").read_text()
         for name in ("chirp-ui", "purr"):
             link = f'href="https://github.com/lbliii/{name}"'
             self.assertNotIn(link, garden)
             self.assertNotIn(link, projects)
         for mode in ("published", "live", "generator"):
-            self.assertIn(f'for="{mode}"', home)
-            self.assertIn(f'class="flow {mode}"', home)
+            self.assertIn(f'for="{mode}"', projects)
+            self.assertIn(f'class="flow {mode}"', projects)
         self.assertIn('href="/lbliii/stack/"', home)
-        self.assertIn('id="stack"', home)
+        self.assertIn('id="stack"', projects)
 
     def test_roadmap(self):
         atlas = (PUBLIC / "stack/index.html").read_text()

@@ -19,10 +19,12 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 import yaml
+from kida import Environment
 from plume import Page
 
-from figures import render_figures
 from cards import ShareCards
+from cover_examples import examples
+from figures import render_figures
 from labs import publish as labs
 
 ROOT = Path(__file__).resolve().parent
@@ -95,6 +97,13 @@ def prepare(app, drafts):
     # Orbit provides the site shell. Keep rendered Plume content literal
     # when Furatena compiles the surrounding Kida templates.
     labs.prepare(page, app / "templates")
+    milo, kida, patitas = examples()
+    sample_template = (SITE / "templates/examples.html").read_text()
+    samples = Environment().from_string(sample_template).render(
+        milo=milo, kida=kida, patitas=patitas
+    )
+    # The Kida demo itself displays template expressions. Never evaluate them again.
+    (app / "templates/samples.html").write_text("{% raw %}" + samples + "{% endraw %}")
     atlas = Page.load(SITE / "bengal.plume")
     page("stack", atlas.title, atlas.document.meta.description, "")
     for name, html in (("atlas", atlas.render()), ("progress", atlas.render_block("progress"))):
@@ -167,15 +176,18 @@ def prepare(app, drafts):
             f"- `{p['label']}` [{p['title']}](/{p['slug']}/)" for p in items
         )
 
-    introduction = (
-        "Notes from building the Bengal stack, Furatena, and the tools around them. "
-        "[How I direct coding agents](/posts/how-we-work-together/)\n\n"
-    )
+    archive = []
+    for note in notes:
+        terms = " ".join([*note["tags"], note["description"]])
+        archive.append(
+            f'<li data-find="{escape(terms)}"><code>{note["label"]}</code> '
+            f'<a href="/{note["slug"]}/">{escape(note["title"])}</a></li>'
+        )
     page(
         "posts",
         "Field notes on Python, web apps and documentation",
         "Read engineering stories about Python request handling, rendering templates and publishing documentation that readers can search.",
-        introduction + listing(notes),
+        "<ul>\n" + "\n".join(archive) + "\n</ul>",
     )
     topics = yaml.safe_load((SITE / "topics.yaml").read_text())
     for tag in sorted({t for p in notes for t in p["tags"]}):
@@ -188,15 +200,6 @@ def prepare(app, drafts):
             page(slug, title, summary, body)
         else:
             page(slug, tag, "Articles tagged " + tag, items)
-    recent = []
-    for p in notes[:3]:
-        topic = p["tags"][0]
-        recent.append(
-            f'<a class="note" href="/{p["slug"]}/"><time>{p["label"]}</time>'
-            f"<h3>{escape(p['title'])}</h3><i>{escape(topic)}</i>"
-            '<span aria-hidden="true">→</span></a>'
-        )
-    (app / "templates/recent.html").write_text("\n".join(recent))
     return titles, notes
 
 
@@ -298,13 +301,55 @@ def portfolio_card(html, slug, title):
   <meta name="twitter:image:alt" content="{alt}">''' + after
 
 
+class Contents(HTMLParser):
+    """Use the final heading IDs, including duplicate slugs and inline formatting."""
+
+    def __init__(self):
+        super().__init__()
+        self.anchor = None
+        self.items = []
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "h2":
+            self.anchor = dict(attrs).get("id")
+            self.text = []
+
+    def handle_data(self, data):
+        if self.anchor:
+            self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "h2" and self.anchor:
+            label = escape("".join(self.text))
+            self.items.append(f'<a href="#{escape(self.anchor)}">{label}</a>')
+            self.anchor = None
+
+    def render(self):
+        if len(self.items) < 2:
+            return ""
+        links = "\n".join(self.items)
+        return (
+            f'<details class="toc-small"><summary>On this page</summary>{links}</details>'
+            f'<aside class="contents"><b>On this page</b>{links}</aside>'
+            '<div class="meter" aria-hidden="true"></div>'
+        )
+
+
 def static_html(html):
     """Omit the reader runtime and search scripts from the standalone profile."""
-    return re.sub(
+    if "<!-- contents -->" in html:
+        contents = Contents()
+        contents.feed(html)
+        html = html.replace("<!-- contents -->", contents.render())
+    html = re.sub(
         r"<script\b[^>]*>.*?</script>|<meta name=\"htmx-config\"[^>]*>",
         "",
         html,
         flags=re.S,
+    )
+    return html.replace(
+        "</body>", f'<script defer src="{PREFIX}/assets/edition.js"></script></body>'
     )
 
 
@@ -339,13 +384,13 @@ def build(drafts):
         # Pages serves this at the missing URL, including deeply nested paths.
         (output / "404.html").write_text(static_html((export / "404.html").read_text()))
         # Publish only the portfolio routes. The static reader needs no Chirp runtime.
-        labs.assets(output)
+        labs.assets(output, offline=drafts)
         cards = ShareCards(output / "assets")
         for slug, title in titles.items():
             target = output / slug / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             html = (export / slug / "index.html").read_text()
-            html = labs.decorate(static_html(html))
+            html = labs.decorate(static_html(html), offline=drafts)
             if drafts:
                 html = html.replace(
                     "<head>", '<head><meta name="robots" content="noindex">'
